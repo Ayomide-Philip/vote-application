@@ -19,7 +19,7 @@ export const getCachedUserElection = async (
 
   cacheLife({
     stale: 60 * 20,
-    revalidate: 60 * 20, 
+    revalidate: 60 * 20,
     expire: 60 * 60,
   });
 
