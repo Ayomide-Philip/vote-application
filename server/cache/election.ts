@@ -18,9 +18,9 @@ export const getCachedUserElection = async (
     return null;
 
   cacheLife({
-    stale: 60 * 20, // 20 minutes
-    revalidate: 60 * 20, // 20 minutes
-    expire: 60 * 60, // 1 hour
+    stale: 60 * 20,
+    revalidate: 60 * 20, 
+    expire: 60 * 60,
   });
 
   cacheTag(`user-election-${userId?.trim()}-${electionId?.trim()}`);
