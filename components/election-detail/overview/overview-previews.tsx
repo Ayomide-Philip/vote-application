@@ -81,7 +81,7 @@ export function OverviewPreviews({ basePath }: OverviewPreviewsProps) {
                   </p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 bg-muted/50 border border-border font-mono text-[10px] uppercase tracking-wider text-muted-foreground shrink-0">
+              <span className="px-2 py-0.5 bg-muted/50 border border-border font-sans text-[10px] font-medium uppercase tracking-wider text-muted-foreground shrink-0">
                 {candidate.position}
               </span>
             </Link>
@@ -115,7 +115,7 @@ export function OverviewPreviews({ basePath }: OverviewPreviewsProps) {
                 {pos.title}
               </span>
               <span
-                className={`font-mono text-[11px] tabular-nums shrink-0 ${
+                className={`font-sans text-[11px] tabular-nums shrink-0 ${
                   pos.count > 0 ? "text-foreground" : "text-muted-foreground/60"
                 }`}
               >

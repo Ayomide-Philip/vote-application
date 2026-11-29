@@ -28,9 +28,9 @@ const STATUS_STYLES: Record<
     text: "text-status-confirmed",
   },
   Upcoming: {
-    dot: "bg-status-upcoming",
-    badge: "border-status-upcoming/30 bg-status-upcoming/10",
-    text: "text-status-upcoming",
+    dot: "bg-brand",
+    badge: "border-brand/30 bg-brand/10",
+    text: "text-brand",
   },
   Concluded: {
     dot: "bg-muted-foreground",
@@ -110,12 +110,12 @@ export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-border">
-      <div className="min-w-0 space-y-2">
+      <div className="w-full sm:w-auto min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           {timeSummary && (
             <>
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-mono font-semibold uppercase tracking-wider ${currentStatus.badge} ${currentStatus.text}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-sans font-semibold uppercase tracking-wider ${currentStatus.badge} ${currentStatus.text}`}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${currentStatus.dot}`}
@@ -123,7 +123,7 @@ export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
                 {timeSummary.status}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-border bg-card font-mono text-[10px] uppercase tracking-wider text-foreground">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-border bg-card font-sans text-[10px] font-medium uppercase tracking-wider text-foreground">
                 <Clock01Icon size={11} className="text-brand shrink-0" />
                 <span>{timeSummary.label}</span>
               </span>
@@ -133,7 +133,7 @@ export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
           <button
             type="button"
             onClick={handleCopyCode}
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-border bg-muted/40 hover:bg-muted font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-border bg-muted/40 hover:bg-muted font-sans text-[10px] font-medium uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             title="Copy election code"
           >
             <span>{copied ? "Copied" : election.election_code}</span>
@@ -151,10 +151,10 @@ export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-auto">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto shrink-0">
         <Link
           href={`${basePath}/results`}
-          className="btn btn-secondary h-10 px-4 text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          className="btn btn-secondary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
         >
           <Analytics01Icon size={15} />
           <span>Results</span>
@@ -162,7 +162,7 @@ export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
 
         <Link
           href={`${basePath}/ballot`}
-          className="btn btn-primary h-10 px-5 text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          className="btn btn-primary h-10 px-5 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
         >
           <Ticket01Icon size={15} />
           <span>Open Ballot</span>
