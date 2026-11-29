@@ -9,6 +9,7 @@ interface PositionsPanelProps {
   candidateCounts: Record<string, number>;
   onAddPosition: (title: string) => void;
   onRemovePosition: (title: string) => void;
+  readOnly?: boolean;
 }
 
 export function PositionsPanel({
@@ -16,6 +17,7 @@ export function PositionsPanel({
   candidateCounts,
   onAddPosition,
   onRemovePosition,
+  readOnly = false,
 }: PositionsPanelProps) {
   const [newTitle, setNewTitle] = useState("");
 
@@ -34,25 +36,27 @@ export function PositionsPanel({
 
   return (
     <div className="space-y-6 text-left">
-      <form
-        onSubmit={handleSubmit}
-        className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md"
-      >
-        <input
-          type="text"
-          value={newTitle}
-          onChange={(e) => setNewTitle(e.target.value)}
-          placeholder="New position (e.g. Treasurer)"
-          className="text-input h-10 text-xs font-sans flex-1 min-w-0"
-        />
-        <button
-          type="submit"
-          className="btn btn-primary h-10 px-4 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+      {!readOnly && (
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md"
         >
-          <Add01Icon size={14} />
-          <span>Add Position</span>
-        </button>
-      </form>
+          <input
+            type="text"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            placeholder="New position (e.g. Treasurer)"
+            className="text-input h-10 text-xs font-sans flex-1 min-w-0"
+          />
+          <button
+            type="submit"
+            className="btn btn-primary h-10 px-4 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <Add01Icon size={14} />
+            <span>Add Position</span>
+          </button>
+        </form>
+      )}
 
       <div className="border border-border bg-card divide-y divide-border/60">
         {positions.length === 0 ? (
@@ -74,15 +78,17 @@ export function PositionsPanel({
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onRemovePosition(pos)}
-                className="p-1.5 text-muted-foreground hover:text-status-rejected transition-colors cursor-pointer"
-                title="Remove position"
-                aria-label={`Remove ${pos}`}
-              >
-                <Delete02Icon size={16} />
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => onRemovePosition(pos)}
+                  className="p-1.5 text-muted-foreground hover:text-status-rejected transition-colors cursor-pointer"
+                  title="Remove position"
+                  aria-label={`Remove ${pos}`}
+                >
+                  <Delete02Icon size={16} />
+                </button>
+              )}
             </div>
           ))
         )}

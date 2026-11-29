@@ -7,6 +7,7 @@ import { VoterMember } from "./types";
 interface VoterApprovalsPanelProps {
   voters: VoterMember[];
   onUpdateStatus: (voterId: string, status: "approved" | "rejected") => void;
+  readOnly?: boolean;
 }
 
 type VoterFilter = "all" | "pending" | "approved" | "rejected";
@@ -14,6 +15,7 @@ type VoterFilter = "all" | "pending" | "approved" | "rejected";
 export function VoterApprovalsPanel({
   voters,
   onUpdateStatus,
+  readOnly = false,
 }: VoterApprovalsPanelProps) {
   const [filter, setFilter] = useState<VoterFilter>("all");
 
@@ -82,7 +84,7 @@ export function VoterApprovalsPanel({
                     {voter.status}
                   </span>
 
-                  {voter.status !== "approved" && (
+                  {!readOnly && voter.status !== "approved" && (
                     <button
                       type="button"
                       onClick={() => onUpdateStatus(voter.id, "approved")}
@@ -94,7 +96,7 @@ export function VoterApprovalsPanel({
                     </button>
                   )}
 
-                  {voter.status !== "rejected" && (
+                  {!readOnly && voter.status !== "rejected" && (
                     <button
                       type="button"
                       onClick={() => onUpdateStatus(voter.id, "rejected")}

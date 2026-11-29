@@ -5,6 +5,7 @@ import { PositionsPanel, useElectionRole } from "@/components/election-detail";
 
 export default function ElectionPositionsPage() {
   const { role } = useElectionRole();
+  const isAdmin = role === "admin";
   const [positions, setPositions] = useState<string[]>([
     "President",
     "Vice President",
@@ -12,14 +13,6 @@ export default function ElectionPositionsPage() {
     "Financial Secretary",
     "Public Relations Officer",
   ]);
-
-  if (role !== "admin") {
-    return (
-      <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
-        Only election administrators can manage positions.
-      </div>
-    );
-  }
 
   const candidateCounts: Record<string, number> = {
     President: 2,
@@ -33,13 +26,16 @@ export default function ElectionPositionsPage() {
           Positions
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1">
-          Configure contested offices for this ballot.
+          {isAdmin
+            ? "Configure contested offices for this ballot."
+            : "Contested offices configured for this election."}
         </p>
       </div>
 
       <PositionsPanel
         positions={positions}
         candidateCounts={candidateCounts}
+        readOnly={!isAdmin}
         onAddPosition={(title) => setPositions((prev) => [...prev, title])}
         onRemovePosition={(title) =>
           setPositions((prev) => prev.filter((p) => p !== title))

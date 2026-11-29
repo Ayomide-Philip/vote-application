@@ -36,13 +36,11 @@ export function getElectionNavItems(
       label: "Positions",
       href: `${basePath}/positions`,
       icon: CheckListIcon,
-      adminOnly: true,
     },
     {
       label: "Candidates",
       href: `${basePath}/candidates`,
       icon: UserIcon,
-      adminOnly: true,
     },
     {
       label: "Ballot",
@@ -53,7 +51,6 @@ export function getElectionNavItems(
       label: "Voters",
       href: `${basePath}/voters`,
       icon: UserGroupIcon,
-      adminOnly: true,
     },
     {
       label: "Results",

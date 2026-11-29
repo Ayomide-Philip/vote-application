@@ -27,15 +27,8 @@ const INITIAL_VOTERS: VoterMember[] = [
 
 export default function ElectionVotersPage() {
   const { role } = useElectionRole();
+  const isAdmin = role === "admin";
   const [voters, setVoters] = useState<VoterMember[]>(INITIAL_VOTERS);
-
-  if (role !== "admin") {
-    return (
-      <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
-        Only election administrators can view the voter roster.
-      </div>
-    );
-  }
 
   const handleUpdateStatus = (
     voterId: string,
@@ -54,11 +47,17 @@ export default function ElectionVotersPage() {
           Voters
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1">
-          Manage joined voters and approval requests.
+          {isAdmin
+            ? "Manage joined voters and approval requests."
+            : "Participants who have joined this election."}
         </p>
       </div>
 
-      <VoterApprovalsPanel voters={voters} onUpdateStatus={handleUpdateStatus} />
+      <VoterApprovalsPanel
+        voters={voters}
+        readOnly={!isAdmin}
+        onUpdateStatus={handleUpdateStatus}
+      />
     </div>
   );
 }

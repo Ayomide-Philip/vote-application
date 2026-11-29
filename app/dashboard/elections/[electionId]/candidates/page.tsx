@@ -46,18 +46,11 @@ function getInitials(name: string) {
 
 export default function ElectionCandidatesPage() {
   const { role } = useElectionRole();
+  const isAdmin = role === "admin";
   const [candidates, setCandidates] =
     useState<CandidateItem[]>(INITIAL_CANDIDATES);
   const [selectedPosition, setSelectedPosition] = useState("All");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  if (role !== "admin") {
-    return (
-      <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
-        Only election administrators can manage candidates.
-      </div>
-    );
-  }
 
   const positions = [
     "President",
@@ -106,14 +99,16 @@ export default function ElectionCandidatesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsAddModalOpen(true)}
-          className="btn btn-primary h-10 px-4 text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer shrink-0"
-        >
-          <UserAdd01Icon size={16} />
-          <span>Add Candidate</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            className="btn btn-primary h-10 px-4 text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer shrink-0"
+          >
+            <UserAdd01Icon size={16} />
+            <span>Add Candidate</span>
+          </button>
+        )}
       </div>
 
       <div className="flex justify-end">
@@ -192,12 +187,14 @@ export default function ElectionCandidatesPage() {
         })}
       </div>
 
-      <AddCandidateModal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        positions={positions}
-        onAdd={handleAddCandidate}
-      />
+      {isAdmin && (
+        <AddCandidateModal
+          isOpen={isAddModalOpen}
+          onClose={() => setIsAddModalOpen(false)}
+          positions={positions}
+          onAdd={handleAddCandidate}
+        />
+      )}
     </div>
   );
 }
