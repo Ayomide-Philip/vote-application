@@ -1,0 +1,19 @@
+drop table if exists positions cascade;
+
+create table positions (
+    id uuid primary key default gen_random_uuid (),
+    election_id uuid not null references elections (id) on delete cascade,
+    title text not null,
+    description text not null default '',
+    display_order integer not null default 0,
+    created_at timestamp
+    with
+        time zone default now (),
+        updated_at timestamp
+    with
+        time zone default now ()
+);
+
+create unique index positions_election_id_title_idx on positions (election_id, lower(title));
+
+create index positions_election_id_display_order_idx on positions (election_id, display_order);
