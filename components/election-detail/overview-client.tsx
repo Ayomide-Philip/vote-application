@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   Analytics01Icon,
   ArrowRight01Icon,
   Calendar03Icon,
   CheckListIcon,
+  CheckmarkCircle02Icon,
+  Copy01Icon,
   SecurityCheckIcon,
   Settings02Icon,
   Ticket01Icon,
@@ -22,13 +25,14 @@ interface OverviewClientProps {
   status: ElectionStatus;
 }
 
-function formatDateRange(startIso: string, endIso: string) {
-  const fmt = new Intl.DateTimeFormat("en-US", {
+function formatDateTime(iso: string) {
+  return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
-  });
-  return `${fmt.format(new Date(startIso))} — ${fmt.format(new Date(endIso))}`;
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
 }
 
 export function OverviewClient({
@@ -39,6 +43,7 @@ export function OverviewClient({
   const { role } = useElectionRole();
   const isAdmin = role === "admin";
   const basePath = `/dashboard/elections/${encodeURIComponent(electionId)}`;
+  const [copied, setCopied] = useState(false);
 
   const statusStyles: Record<
     ElectionStatus,
@@ -63,54 +68,34 @@ export function OverviewClient({
 
   const currentStatus = statusStyles[status];
 
-  const directoryItems = [
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText(election.election_code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const timelineSteps = [
     {
-      label: "Open Ballot",
-      description: "Review candidates and cast your secret vote.",
-      href: `${basePath}/ballot`,
-      icon: Ticket01Icon,
-      highlight: true,
+      label: "Setup & Registration",
+      detail:
+        election.election_type === "public"
+          ? "Public — eligible voters join automatically"
+          : "Private — admin approves join requests",
+      done: status !== "Upcoming",
+      active: status === "Upcoming",
     },
     {
-      label: "Candidates",
-      description: isAdmin
-        ? "Add and manage contesting candidates."
-        : "See who is contesting before voting begins.",
-      href: `${basePath}/candidates`,
-      icon: UserIcon,
+      label: "Voting Opens",
+      detail: formatDateTime(election.start_time),
+      done: status === "Concluded",
+      active: status === "Active",
     },
     {
-      label: "Positions",
-      description: isAdmin
-        ? "Configure contested offices for this ballot."
-        : "View the offices up for election.",
-      href: `${basePath}/positions`,
-      icon: CheckListIcon,
+      label: "Voting Closes",
+      detail: formatDateTime(election.end_time),
+      done: status === "Concluded",
+      active: false,
     },
-    {
-      label: "Joined Voters",
-      description: isAdmin
-        ? "Review and approve voter participation requests."
-        : "See verified participants who joined this election.",
-      href: `${basePath}/voters`,
-      icon: UserGroupIcon,
-    },
-    {
-      label: "Results",
-      description: "Track live turnout and vote tallies.",
-      href: `${basePath}/results`,
-      icon: Analytics01Icon,
-    },
-    ...(isAdmin
-      ? [
-          {
-            label: "Settings",
-            description: "Election visibility, eligibility, and schedule.",
-            href: `${basePath}/settings`,
-            icon: Settings02Icon,
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -122,7 +107,9 @@ export function OverviewClient({
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-mono font-semibold uppercase tracking-wider ${currentStatus.badge} ${currentStatus.text}`}
             >
-              <span className={`w-1.5 h-1.5 rounded-full ${currentStatus.dot}`} />
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${currentStatus.dot}`}
+              />
               {status}
             </span>
             <span className="px-2.5 py-0.5 border border-border bg-muted/40 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -159,7 +146,7 @@ export function OverviewClient({
         </div>
       </div>
 
-      {/* 4-Card KPI Grid (Shared for Admin & Voter) */}
+      {/* 4-Card KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Link
           href={`${basePath}/positions`}
@@ -222,104 +209,219 @@ export function OverviewClient({
         </Link>
       </div>
 
-      {/* Election Brief Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-border bg-card divide-y sm:divide-y-0 sm:divide-x divide-border/70">
-        <div className="p-4 sm:p-5 space-y-1.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-            <Calendar03Icon size={13} className="text-brand shrink-0" />
-            <span>Voting Window</span>
-          </div>
-          <p className="text-xs font-mono font-medium text-foreground">
-            {formatDateRange(election.start_time, election.end_time)}
-          </p>
-        </div>
-
-        <div className="p-4 sm:p-5 space-y-1.5">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-            Eligibility &amp; Type
-          </div>
-          <p className="text-xs font-sans font-medium text-foreground capitalize">
-            {election.election_type}
-            {election.election_domain_label
-              ? ` • ${election.election_domain_label}`
-              : ""}
-          </p>
-        </div>
-
-        <div className="p-4 sm:p-5 space-y-1.5">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-            Organizer
-          </div>
-          <p className="text-xs font-sans font-medium text-foreground truncate">
-            {election.admin_fullname}
-          </p>
-        </div>
-
-        <div className="p-4 sm:p-5 space-y-1.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
-            <SecurityCheckIcon
-              size={13}
-              className="text-status-confirmed shrink-0"
-            />
-            <span>Your Access</span>
-          </div>
-          <p className="text-xs font-sans font-semibold text-foreground capitalize">
-            {isAdmin ? "Administrator" : election.voter_status ?? "Voter"}
-          </p>
-        </div>
-      </div>
-
-      {/* Workspace Directory */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-muted-foreground">
-            Explore Election
-          </h2>
-          <span className="text-[11px] font-mono text-muted-foreground">
-            {directoryItems.length} sections
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {directoryItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group p-5 border transition-colors flex flex-col justify-between gap-4 ${
-                  item.highlight
-                    ? "bg-brand/5 border-brand/50 hover:border-brand"
-                    : "bg-card border-border hover:border-brand/50"
-                }`}
+      {/* Meaningful Lower Workspace: Timeline + Access/Action Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Election Schedule & Rules (2/3) */}
+        <div className="lg:col-span-2 border border-border bg-card flex flex-col justify-between">
+          <div>
+            <div className="px-5 py-3.5 border-b border-border bg-muted/20 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Calendar03Icon size={15} className="text-brand shrink-0" />
+                <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-foreground">
+                  Election Schedule &amp; Rules
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-border bg-background hover:bg-muted text-[11px] font-mono text-foreground transition-colors cursor-pointer"
+                title="Copy election code"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`w-9 h-9 border flex items-center justify-center shrink-0 ${
-                      item.highlight
-                        ? "bg-brand text-black border-brand"
-                        : "bg-muted/50 border-border text-foreground"
-                    }`}
-                  >
-                    <Icon size={16} />
-                  </div>
-                  <ArrowRight01Icon
-                    size={16}
-                    className="text-muted-foreground group-hover:text-brand group-hover:translate-x-0.5 transition-all shrink-0"
-                  />
-                </div>
+                <span>{copied ? "Copied!" : election.election_code}</span>
+                <Copy01Icon size={12} className="text-muted-foreground" />
+              </button>
+            </div>
 
-                <div className="space-y-1">
-                  <h3 className="text-sm font-heading font-semibold text-foreground group-hover:text-brand transition-colors">
-                    {item.label}
-                  </h3>
-                  <p className="text-xs text-muted-foreground font-sans leading-relaxed">
-                    {item.description}
+            {/* 3-Step Timeline */}
+            <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 border-b border-border/70">
+              {timelineSteps.map((step, index) => (
+                <div
+                  key={step.label}
+                  className={`p-4 border space-y-2 ${
+                    step.active
+                      ? "border-brand/60 bg-brand/5"
+                      : step.done
+                        ? "border-status-confirmed/30 bg-status-confirmed/5"
+                        : "border-border/80 bg-muted/15"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      0{index + 1}
+                    </span>
+                    {step.done ? (
+                      <CheckmarkCircle02Icon
+                        size={14}
+                        className="text-status-confirmed shrink-0"
+                      />
+                    ) : step.active ? (
+                      <span className="px-1.5 py-0.5 bg-brand/20 text-brand font-mono text-[9px] font-bold uppercase tracking-wider">
+                        Now
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-xs font-heading font-semibold text-foreground">
+                    {step.label}
+                  </p>
+                  <p className="text-[11px] font-sans text-muted-foreground leading-relaxed">
+                    {step.detail}
                   </p>
                 </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Organizer & Eligibility Footer */}
+          <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-sans bg-muted/10">
+            <div className="space-y-0.5">
+              <span className="text-[11px] text-muted-foreground block">
+                Organizer
+              </span>
+              <span className="font-medium text-foreground truncate block">
+                {election.admin_fullname}
+              </span>
+            </div>
+
+            <div className="space-y-0.5">
+              <span className="text-[11px] text-muted-foreground block">
+                Visibility
+              </span>
+              <span className="font-medium text-foreground capitalize block">
+                {election.election_type}
+              </span>
+            </div>
+
+            <div className="space-y-0.5">
+              <span className="text-[11px] text-muted-foreground block">
+                Eligibility Scope
+              </span>
+              <span className="font-mono text-foreground block truncate">
+                {election.election_domain_label || "All verified accounts"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Role-Aware Status & Next Step Card (1/3) */}
+        <div className="border border-border bg-card flex flex-col justify-between">
+          <div>
+            <div className="px-5 py-3.5 border-b border-border bg-muted/20 flex items-center gap-2">
+              <SecurityCheckIcon
+                size={15}
+                className="text-status-confirmed shrink-0"
+              />
+              <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-foreground">
+                {isAdmin ? "Admin Controls" : "Your Eligibility"}
+              </h2>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {isAdmin ? (
+                <>
+                  <p className="text-xs font-sans text-muted-foreground leading-relaxed">
+                    You are managing this election as an{" "}
+                    <strong className="text-foreground">administrator</strong>.
+                    Make sure positions, candidates, and voter approvals are
+                    ready before voting opens.
+                  </p>
+
+                  <div className="space-y-2">
+                    <Link
+                      href={`${basePath}/candidates`}
+                      className="flex items-center justify-between px-3.5 py-2.5 border border-border hover:border-brand/50 bg-background hover:bg-muted/30 text-xs font-sans transition-colors group"
+                    >
+                      <span className="font-medium text-foreground">
+                        Manage Candidates
+                      </span>
+                      <ArrowRight01Icon
+                        size={14}
+                        className="text-muted-foreground group-hover:text-brand"
+                      />
+                    </Link>
+                    <Link
+                      href={`${basePath}/voters`}
+                      className="flex items-center justify-between px-3.5 py-2.5 border border-border hover:border-brand/50 bg-background hover:bg-muted/30 text-xs font-sans transition-colors group"
+                    >
+                      <span className="font-medium text-foreground">
+                        Review Voter Requests
+                      </span>
+                      <ArrowRight01Icon
+                        size={14}
+                        className="text-muted-foreground group-hover:text-brand"
+                      />
+                    </Link>
+                    <Link
+                      href={`${basePath}/settings`}
+                      className="flex items-center justify-between px-3.5 py-2.5 border border-border hover:border-brand/50 bg-background hover:bg-muted/30 text-xs font-sans transition-colors group"
+                    >
+                      <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                        <Settings02Icon
+                          size={14}
+                          className="text-muted-foreground"
+                        />
+                        Election Settings
+                      </span>
+                      <ArrowRight01Icon
+                        size={14}
+                        className="text-muted-foreground group-hover:text-brand"
+                      />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="p-3.5 border border-border bg-muted/20 space-y-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground block">
+                      Voter Status
+                    </span>
+                    <span
+                      className={`text-sm font-heading font-semibold capitalize ${
+                        election.voter_status === "approved"
+                          ? "text-status-confirmed"
+                          : election.voter_status === "pending"
+                            ? "text-brand"
+                            : "text-status-rejected"
+                      }`}
+                    >
+                      {election.voter_status ?? "Registered"}
+                    </span>
+                  </div>
+
+                  <p className="text-xs font-sans text-muted-foreground leading-relaxed">
+                    {election.voter_status === "pending"
+                      ? "Your request to join is awaiting administrator approval. You can still preview positions and candidates below."
+                      : status === "Upcoming"
+                        ? "Voting hasn't started yet. Review the candidates and positions ahead of time so you're ready when the ballot opens."
+                        : status === "Active"
+                          ? "The ballot is currently open. Review the candidates and cast your secret vote before the window closes."
+                          : "Voting has concluded. Check the results page to see the final tallies."}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="p-5 pt-0">
+            {isAdmin || status !== "Concluded" ? (
+              <Link
+                href={`${basePath}/ballot`}
+                className="btn btn-primary w-full h-10 text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Ticket01Icon size={15} />
+                <span>
+                  {status === "Upcoming" ? "Preview Ballot" : "Go to Ballot"}
+                </span>
               </Link>
-            );
-          })}
+            ) : (
+              <Link
+                href={`${basePath}/results`}
+                className="btn btn-primary w-full h-10 text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Analytics01Icon size={15} />
+                <span>View Final Results</span>
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </div>
