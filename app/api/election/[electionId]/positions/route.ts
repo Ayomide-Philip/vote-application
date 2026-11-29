@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { pool } from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
+import { CREATE_POSITION_QUERY } from "@/server/query/position";
 import { NextResponse } from "next/server";
 
 export const POST = auth(async (req, { params }) => {
@@ -90,7 +91,7 @@ export const POST = auth(async (req, { params }) => {
 
   try {
     const { rowCount } = await pool.query(
-      `SELECT * FROM positions WHERE election_id = $1 AND title = $2`,
+      `SELECT id FROM positions WHERE election_id = $1 AND title = $2`,
       [electionId?.trim(), title?.trim()],
     );
 
@@ -105,10 +106,12 @@ export const POST = auth(async (req, { params }) => {
       );
     }
 
-    await pool.query(
-      "INSERT INTO positions (election_id, title, description, display_order) VALUES ($1, $2, $3, $4) RETURNING  id",
-      [electionId?.trim(), title?.trim(), description?.trim(), display_order],
-    );
+    await pool.query(CREATE_POSITION_QUERY, [
+      electionId?.trim(),
+      title?.trim(),
+      description?.trim(),
+      display_order,
+    ]);
 
     return NextResponse.json(
       {
