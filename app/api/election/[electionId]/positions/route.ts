@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { pool } from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
 import { NextResponse } from "next/server";
 
@@ -83,6 +84,48 @@ export const POST = auth(async (req, { params }) => {
       },
       {
         status: 400,
+      },
+    );
+  }
+
+  try {
+    const { rowCount } = await pool.query(
+      `SELECT * FROM positions WHERE election_id = $1 AND title = $2`,
+      [electionId?.trim(), title?.trim()],
+    );
+
+    if ((rowCount ?? 0) > 0) {
+      return NextResponse.json(
+        {
+          error: "Position title already exists for this election",
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    await pool.query(
+      "INSERT INTO positions (election_id, title, description, display_order) VALUES ($1, $2, $3, $4) RETURNING  id",
+      [electionId?.trim(), title?.trim(), description?.trim(), display_order],
+    );
+
+    return NextResponse.json(
+      {
+        message: "Position created successfully",
+      },
+      {
+        status: 201,
+      },
+    );
+  } catch (err) {
+    console.log(err);
+    return NextResponse.json(
+      {
+        error: "Unable to create election position",
+      },
+      {
+        status: 500,
       },
     );
   }
