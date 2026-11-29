@@ -1,5 +1,3 @@
-"use client";
-
 import type { CachedElectionDetails } from "@/server/types/election.types";
 import { OverviewHeader } from "./overview-header";
 import { OverviewPreviews } from "./overview-previews";

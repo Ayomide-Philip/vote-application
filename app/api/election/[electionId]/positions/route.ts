@@ -8,7 +8,7 @@ export const POST = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
     return NextResponse.json(
       {
-        error: "Unauthorized",
+        error: "Unauthorized Access",
       },
       {
         status: 401,
@@ -90,6 +90,33 @@ export const POST = auth(async (req, { params }) => {
   }
 
   try {
+    const existingUser = await pool.query(
+      "SELECT id, is_verified FROM users WHERE id=$1",
+      [userId],
+    );
+
+    if (existingUser.rowCount === 0) {
+      return NextResponse.json(
+        {
+          error: "Unauthorized Access",
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    if (!existingUser.rows[0].is_verified) {
+      return NextResponse.json(
+        {
+          error: "Email not verified",
+        },
+        {
+          status: 401,
+        },
+      );
+    }
+
     const { rowCount } = await pool.query(
       `SELECT id FROM positions WHERE election_id = $1 AND title = $2`,
       [electionId?.trim(), title?.trim()],
@@ -126,6 +153,77 @@ export const POST = auth(async (req, { params }) => {
     return NextResponse.json(
       {
         error: "Unable to create election position",
+      },
+      {
+        status: 500,
+      },
+    );
+  }
+});
+
+export const GET = auth(async (req, { params }) => {
+  if (!req.auth || !req.auth.user) {
+    return NextResponse.json(
+      {
+        error: "Unauthorized Access",
+      },
+      {
+        status: 401,
+      },
+    );
+  }
+
+  const userId = req.auth.user.id;
+  const { electionId } = await params;
+
+  if (
+    !electionId?.trim() ||
+    !UUID_REGEX.test(electionId?.trim()) ||
+    !userId?.trim() ||
+    !UUID_REGEX.test(userId?.trim())
+  ) {
+    return NextResponse.json(
+      {
+        error: "Invalid parameters",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
+  try {
+    const existingUser = await pool.query(
+      "SELECT id, is_verified FROM users WHERE id=$1",
+      [userId],
+    );
+
+    if (existingUser.rowCount === 0) {
+      return NextResponse.json(
+        {
+          error: "Unauthorized Access",
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    if (!existingUser.rows[0].is_verified) {
+      return NextResponse.json(
+        {
+          error: "Email not verified",
+        },
+        {
+          status: 401,
+        },
+      );
+    }
+  } catch (err) {
+    console.log(err);
+    return NextResponse.json(
+      {
+        error: "Unable to fetch election positions",
       },
       {
         status: 500,

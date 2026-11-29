@@ -141,7 +141,7 @@ export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
           </button>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-medium font-heading tracking-tight text-foreground">
+        <h1 className="text-2xl sm:text-3xl capitalize font-medium font-heading tracking-tight text-foreground">
           {election.election_title}
         </h1>
         {election.election_description && (
