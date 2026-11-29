@@ -9,6 +9,7 @@ import {
   CachedElectionDetails,
   CachedUserElectionRoleAndStatus,
 } from "../types/election.types";
+import { GET_ALL_POSITIONS_QUERY } from "../query/position";
 
 export const getCachedUserElectionRoleAndStatus = async (
   electionId: string,
@@ -75,7 +76,7 @@ export const getCachedElection = async (
 export const getCachedElectionPositions = async (electionId: string) => {
   "use cache";
 
-  if (!electionId || !UUID_REGEX.test(electionId?.trim())) return null;
+  if (!electionId?.trim() || !UUID_REGEX.test(electionId?.trim())) return null;
 
   cacheLife({
     stale: 60 * 60,
@@ -84,4 +85,10 @@ export const getCachedElectionPositions = async (electionId: string) => {
   });
 
   cacheTag(`election-positions-${electionId?.trim()}`);
+
+  const { rows } = await pool.query(GET_ALL_POSITIONS_QUERY, [
+    electionId?.trim(),
+  ]);
+
+  return rows;
 };

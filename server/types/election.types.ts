@@ -43,6 +43,14 @@ export interface CandidateItem {
   votes: number;
 }
 
+export interface PositionItem {
+  id: string;
+  election_id: string;
+  title: string;
+  description: string;
+  display_order: number;
+}
+
 export interface VoterMember {
   id: string;
   name: string;

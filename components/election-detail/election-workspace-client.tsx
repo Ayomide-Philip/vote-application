@@ -483,11 +483,16 @@ export function ElectionWorkspaceClient({
 
       {activeSection === "positions" && isAdmin && (
         <PositionsPanel
-          positions={positions}
+          positions={positions.map((title, idx) => ({
+            id: title,
+            election_id: electionId,
+            title,
+            description: "",
+            display_order: idx + 1,
+          }))}
           candidateCounts={candidateCountsByPos}
-          onAddPosition={(title) => setPositions((prev) => [...prev, title])}
-          onRemovePosition={(title) =>
-            setPositions((prev) => prev.filter((p) => p !== title))
+          onRemovePosition={(id) =>
+            setPositions((prev) => prev.filter((p) => p !== id))
           }
         />
       )}

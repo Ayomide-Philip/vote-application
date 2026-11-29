@@ -1,7 +1,10 @@
 import { auth } from "@/auth";
 import { pool } from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
-import { CREATE_POSITION_QUERY } from "@/server/query/position";
+import {
+  CREATE_POSITION_QUERY,
+  GET_ALL_POSITIONS_QUERY,
+} from "@/server/query/position";
 import { NextResponse } from "next/server";
 
 export const POST = auth(async (req, { params }) => {
@@ -117,6 +120,22 @@ export const POST = auth(async (req, { params }) => {
       );
     }
 
+    const electionDetails = await pool.query(
+      `select creator_id from elections where id = $1 and creator_id = $2`,
+      [electionId?.trim(), userId?.trim()],
+    );
+
+    if (electionDetails.rowCount === 0) {
+      return NextResponse.json(
+        {
+          error: "You are not authorized to view positions for this election",
+        },
+        {
+          status: 403,
+        },
+      );
+    }
+
     const { rowCount } = await pool.query(
       `SELECT id FROM positions WHERE election_id = $1 AND title = $2`,
       [electionId?.trim(), title?.trim()],
@@ -219,6 +238,19 @@ export const GET = auth(async (req, { params }) => {
         },
       );
     }
+
+    const positionsData = await pool.query(GET_ALL_POSITIONS_QUERY, [
+      electionId?.trim(),
+    ]);
+
+    return NextResponse.json(
+      {
+        positions: positionsData.rows,
+      },
+      {
+        status: 200,
+      },
+    );
   } catch (err) {
     console.log(err);
     return NextResponse.json(

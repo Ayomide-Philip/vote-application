@@ -1,98 +1,99 @@
 "use client";
 
-import { useState } from "react";
-import { gooeyToast } from "goey-toast";
-import { Add01Icon, Delete02Icon } from "hugeicons-react";
+import { CheckListIcon, Delete02Icon, UserIcon } from "hugeicons-react";
+import type { PositionItem } from "@/server/types/election.types";
 
 interface PositionsPanelProps {
-  positions: string[];
+  positions: PositionItem[];
   candidateCounts: Record<string, number>;
-  onAddPosition: (title: string) => void;
-  onRemovePosition: (title: string) => void;
+  onRemovePosition: (positionId: string) => void;
   readOnly?: boolean;
 }
 
 export function PositionsPanel({
   positions,
   candidateCounts,
-  onAddPosition,
   onRemovePosition,
   readOnly = false,
 }: PositionsPanelProps) {
-  const [newTitle, setNewTitle] = useState("");
+  const sortedPositions = [...positions].sort(
+    (a, b) => a.display_order - b.display_order || a.title.localeCompare(b.title),
+  );
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = newTitle.trim();
-    if (!clean) return;
-    if (positions.some((p) => p.toLowerCase() === clean.toLowerCase())) {
-      gooeyToast.error("Position already exists.");
-      return;
-    }
-    onAddPosition(clean);
-    setNewTitle("");
-    gooeyToast.success(`Added "${clean}" position.`);
-  };
+  if (sortedPositions.length === 0) {
+    return (
+      <div className="border border-border bg-card p-10 text-center space-y-2">
+        <div className="w-10 h-10 border border-border bg-muted/40 text-muted-foreground flex items-center justify-center mx-auto">
+          <CheckListIcon size={18} />
+        </div>
+        <p className="text-sm font-heading font-medium text-foreground">
+          No positions configured yet
+        </p>
+        <p className="text-xs font-sans text-muted-foreground">
+          {readOnly
+            ? "Contested offices will appear here once the administrator adds them."
+            : "Add your first contested office to start building the ballot."}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 text-left">
-      {!readOnly && (
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md"
-        >
-          <input
-            type="text"
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="New position (e.g. Treasurer)"
-            className="text-input h-10 text-xs font-sans flex-1 min-w-0"
-          />
-          <button
-            type="submit"
-            className="btn btn-primary h-10 px-4 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <Add01Icon size={14} />
-            <span>Add Position</span>
-          </button>
-        </form>
-      )}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-left">
+      {sortedPositions.map((pos) => {
+        const count = candidateCounts[pos.title] || 0;
+        const orderLabel = String(pos.display_order).padStart(2, "0");
 
-      <div className="border border-border bg-card divide-y divide-border/60">
-        {positions.length === 0 ? (
-          <div className="p-8 text-center text-xs font-sans text-muted-foreground">
-            No positions configured yet.
-          </div>
-        ) : (
-          positions.map((pos) => (
-            <div
-              key={pos}
-              className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-xs font-sans"
-            >
-              <div className="min-w-0">
-                <p className="font-heading font-semibold text-sm text-foreground truncate">
-                  {pos}
-                </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {candidateCounts[pos] || 0} candidates
-                </p>
+        return (
+          <div
+            key={pos.id}
+            className="bg-card border border-border hover:border-brand/50 transition-colors flex flex-col justify-between"
+          >
+            <div className="p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="px-2.5 py-1 border border-border bg-muted/40 font-heading font-bold text-[11px] tracking-wider text-brand">
+                  #{orderLabel}
+                </span>
+
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => onRemovePosition(pos.id)}
+                    className="p-1.5 text-muted-foreground hover:text-status-rejected border border-transparent hover:border-border transition-colors cursor-pointer"
+                    title="Remove position"
+                    aria-label={`Remove ${pos.title}`}
+                  >
+                    <Delete02Icon size={15} />
+                  </button>
+                )}
               </div>
 
-              {!readOnly && (
-                <button
-                  type="button"
-                  onClick={() => onRemovePosition(pos)}
-                  className="p-1.5 text-muted-foreground hover:text-status-rejected transition-colors cursor-pointer"
-                  title="Remove position"
-                  aria-label={`Remove ${pos}`}
-                >
-                  <Delete02Icon size={16} />
-                </button>
-              )}
+              <div className="space-y-1.5">
+                <h2 className="font-heading font-semibold text-base text-foreground">
+                  {pos.title}
+                </h2>
+                {pos.description && (
+                  <p className="text-xs font-sans text-muted-foreground leading-relaxed line-clamp-3">
+                    {pos.description}
+                  </p>
+                )}
+              </div>
             </div>
-          ))
-        )}
-      </div>
+
+            <div className="px-5 py-3 border-t border-border/60 bg-muted/10 flex items-center justify-between text-xs font-sans">
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                <UserIcon size={13} className="text-brand shrink-0" />
+                <span>
+                  <strong className="text-foreground font-semibold tabular-nums">
+                    {count}
+                  </strong>{" "}
+                  {count === 1 ? "candidate" : "candidates"}
+                </span>
+              </span>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
