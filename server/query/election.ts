@@ -99,3 +99,22 @@ export const GET_ALL_ELECTIONS_QUERY = `
   order by
     created_at desc;
 `;
+
+export const GET_USER_STATUS_AND_ROLE_QUERY = `
+SELECT 
+    v.status, 
+    CASE 
+        WHEN e.creator_id = $1 THEN 'admin' 
+        WHEN v.user_id IS NOT NULL THEN 'voter' 
+        ELSE NULL 
+    END AS role 
+FROM elections AS e
+LEFT JOIN voters AS v 
+    ON e.id = v.election_id 
+    AND v.user_id = $1
+WHERE e.id = $2
+  AND (
+      e.creator_id = $1
+      OR v.user_id IS NOT NULL
+  );
+`;
