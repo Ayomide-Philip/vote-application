@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import { ElectionNotFound, ElectionShell } from "@/components/election-detail";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { getCachedUserElection } from "@/server/cache/election";
+import {
+  getCachedUserElection,
+  getCachedUserElectionRoleAndStatus,
+} from "@/server/cache/election";
 
 interface ElectionLayoutProps {
   children: React.ReactNode;
@@ -69,12 +72,21 @@ async function ElectionShellWrapper({ children, params }: ElectionLayoutProps) {
     decodedElectionId.trim(),
     session.user.id,
   );
+
+  const roleAndStatus = await getCachedUserElectionRoleAndStatus(
+    session.user.id || "",
+    decodedElectionId.trim(),
+  );
+
   if (!election || !election.role) {
     return <ElectionNotFound electionId={decodedElectionId} />;
   }
 
   return (
-    <ElectionShell electionId={decodedElectionId} role={election.role}>
+    <ElectionShell
+      electionId={decodedElectionId}
+      role={roleAndStatus?.role || null}
+    >
       {children}
     </ElectionShell>
   );

@@ -18,3 +18,4 @@ export interface CachedUserElectionRoleAndStatus {
   status: "pending" | "approved" | "rejected" | null;
   role: "admin" | "voter" | null;
 }
+

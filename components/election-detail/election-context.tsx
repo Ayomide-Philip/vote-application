@@ -1,12 +1,13 @@
 "use client";
 
+import { CachedUserElectionRoleAndStatus } from "@/server/types/election.types";
 import { createContext, useContext, useState } from "react";
 
 export type ElectionRole = "admin" | "voter";
 
 interface ElectionContextValue {
-  role: ElectionRole;
-  setRole: (role: ElectionRole) => void;
+  role: CachedUserElectionRoleAndStatus["role"] | null;
+  setRole: (role: CachedUserElectionRoleAndStatus["role"] | null) => void;
 }
 
 const ElectionContext = createContext<ElectionContextValue>({
@@ -18,10 +19,12 @@ export function ElectionRoleProvider({
   initialRole = "admin",
   children,
 }: {
-  initialRole?: ElectionRole;
+  initialRole?: CachedUserElectionRoleAndStatus["role"] | null;
   children: React.ReactNode;
 }) {
-  const [role, setRole] = useState<ElectionRole>(initialRole);
+  const [role, setRole] = useState<
+    CachedUserElectionRoleAndStatus["role"] | null
+  >(initialRole);
 
   return (
     <ElectionContext.Provider value={{ role, setRole }}>
