@@ -3,13 +3,11 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ArrowLeft01Icon, Home01Icon } from "hugeicons-react";
 
 interface ElectionNotFoundProps {
-  electionId?: string;
   title?: string;
   message?: string;
 }
 
 export function ElectionNotFound({
-  electionId,
   title = "Election not found",
   message = "This election doesn't exist, was removed, or you don't have access to view it.",
 }: ElectionNotFoundProps) {
@@ -18,7 +16,7 @@ export function ElectionNotFound({
       <header className="h-16 border-b-2 border-border bg-background/95 backdrop-blur-sm px-4 sm:px-8 flex items-center justify-between">
         <Link
           href="/dashboard"
-          className="font-heading font-bold text-xl tracking-tight text-foreground hover:opacity-90 transition-opacity flex items-center"
+          className="font-heading font-bold capitalize text-xl tracking-tight text-foreground hover:opacity-90 transition-opacity flex items-center"
         >
           ballot<span className="text-brand">.</span>
         </Link>
@@ -43,25 +41,12 @@ export function ElectionNotFound({
             </p>
           </div>
 
-          {electionId && (
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 border border-border/70 bg-muted/20 text-[11px] font-sans text-muted-foreground max-w-full">
-              <span className="shrink-0">ID:</span>
-              <span className="text-foreground truncate">{electionId}</span>
-            </div>
-          )}
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href="/dashboard"
-              className="btn btn-primary h-10 px-6 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-sm mx-auto pt-2">
+            <Link href="/dashboard" className="btn btn-primary w-full">
               <ArrowLeft01Icon size={15} />
-              <span>Back to Dashboard</span>
+              <span>Dashboard</span>
             </Link>
-            <Link
-              href="/"
-              className="btn btn-secondary h-10 px-5 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
-            >
+            <Link href="/" className="btn btn-secondary w-full">
               <Home01Icon size={15} />
               <span>Home</span>
             </Link>

@@ -26,7 +26,7 @@ async function OverviewContent({ params }: OverviewPageProps) {
   ]);
 
   if (!election || !roleAndStatus?.role) {
-    return <ElectionNotFound electionId={decodedId} />;
+    return <ElectionNotFound />;
   }
 
   return <OverviewClient electionId={decodedId} election={election} />;

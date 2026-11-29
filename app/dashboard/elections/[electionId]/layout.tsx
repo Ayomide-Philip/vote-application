@@ -71,7 +71,7 @@ async function ElectionShellWrapper({ children, params }: ElectionLayoutProps) {
   );
 
   if (!roleAndStatus?.role) {
-    return <ElectionNotFound electionId={decodedElectionId} />;
+    return <ElectionNotFound />;
   }
 
   return (
