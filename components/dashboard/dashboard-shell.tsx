@@ -1,11 +1,8 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import {
-  DashboardSidebar,
-  DashboardUserProps,
-} from "@/components/dashboard-sidebar";
-import { DashboardHeader } from "@/components/dashboard-header";
+import { DashboardSidebar, DashboardUserProps } from "./dashboard-sidebar";
+import { DashboardHeader } from "./dashboard-header";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);

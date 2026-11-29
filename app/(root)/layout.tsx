@@ -1,5 +1,4 @@
-import { Footer } from "@/components/footer";
-import { Navbar } from "@/components/navbar";
+import { Footer, Navbar } from "@/components/landing";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

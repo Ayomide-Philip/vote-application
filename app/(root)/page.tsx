@@ -1,9 +1,11 @@
-import { HeroSection } from "@/components/hero-section";
-import { ProblemSection } from "@/components/problem-section";
-import { HowItWorksSection } from "@/components/how-it-works-section";
-import { GuaranteesSection } from "@/components/guarantees-section";
-import { FAQSection } from "@/components/faq-section";
-import { CTASection } from "@/components/cta-section";
+import {
+  CTASection,
+  FAQSection,
+  GuaranteesSection,
+  HeroSection,
+  HowItWorksSection,
+  ProblemSection,
+} from "@/components/landing";
 
 export default function Home() {
   return (
