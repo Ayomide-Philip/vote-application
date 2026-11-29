@@ -1,6 +1,6 @@
 "use client";
 
-import { CandidateItem } from "./types";
+import type { CandidateItem } from "@/server/types/election.types";
 
 interface ResultsPanelProps {
   positions: string[];

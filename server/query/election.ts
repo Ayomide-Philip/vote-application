@@ -118,3 +118,21 @@ WHERE e.id = $2
       OR v.status IN ('approved', 'pending')
   );
 `;
+
+export const GET_ELECTION_DETAILS_QUERY = `
+select
+    e.id as election_id,
+	u.fullname as admin_fullname,
+    e.title as election_title,
+    e.description as election_description,
+	e.election_code,
+	e.election_type,
+  e.domain_label as election_domain_label,
+    e.start_time,
+    e.end_time,
+	e.created_at
+from
+    elections as e
+    inner join users as u on e.creator_id = u.id where
+    e.id = $1
+`;

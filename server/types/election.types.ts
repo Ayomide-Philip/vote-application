@@ -19,3 +19,46 @@ export interface CachedUserElectionRoleAndStatus {
   role: "admin" | "voter" | null;
 }
 
+export interface CachedElectionDetails {
+  election_id: string;
+  admin_fullname: string;
+  election_title: string;
+  election_description: string | null;
+  election_code: string;
+  election_type: "private" | "public";
+  election_domain_label: string | null;
+  start_time: string;
+  end_time: string;
+  created_at: string;
+}
+
+export type ElectionStatus = "Active" | "Upcoming" | "Concluded";
+
+export interface CandidateItem {
+  id: string;
+  name: string;
+  position: string;
+  department: string;
+  manifesto: string;
+  votes: number;
+}
+
+export interface VoterMember {
+  id: string;
+  name: string;
+  email: string;
+  status: "pending" | "approved" | "rejected";
+  joinedAt: string;
+}
+
+export interface ElectionDetailMeta {
+  id: string;
+  code: string;
+  title: string;
+  description: string;
+  status: ElectionStatus;
+  role: "admin" | "voter";
+  visibility: "private" | "public";
+  domain: string;
+  schedule: string;
+}

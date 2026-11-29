@@ -14,15 +14,19 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "hugeicons-react";
-import { AddCandidateModal } from "./add-candidate-modal";
+import { AddCandidateModal } from "./candidates/add-candidate-modal";
 import {
   ElectionSectionKey,
   ElectionWorkspaceShell,
 } from "./election-workspace-shell";
-import { PositionsPanel } from "./positions-panel";
-import { ResultsPanel } from "./results-panel";
-import { CandidateItem, ElectionDetailMeta, VoterMember } from "./types";
-import { VoterApprovalsPanel } from "./voter-approvals-panel";
+import { PositionsPanel } from "./positions/positions-panel";
+import { ResultsPanel } from "./results/results-panel";
+import type {
+  CandidateItem,
+  ElectionDetailMeta,
+  VoterMember,
+} from "@/server/types/election.types";
+import { VoterApprovalsPanel } from "./voters/voter-approvals-panel";
 
 const INITIAL_POSITIONS = [
   "President",
@@ -120,7 +124,9 @@ export function ElectionWorkspaceClient({
 
   const isAdmin = role === "admin";
   const isUpcoming = meta.status !== "Active";
-  const pendingVotersCount = voters.filter((v) => v.status === "pending").length;
+  const pendingVotersCount = voters.filter(
+    (v) => v.status === "pending",
+  ).length;
   const selectedCandidate =
     candidates.find((c) => c.id === selectedCandidateId) ?? null;
 
@@ -315,9 +321,7 @@ export function ElectionWorkspaceClient({
 
             <button
               type="button"
-              onClick={() =>
-                setActiveSection(isAdmin ? "voters" : "results")
-              }
+              onClick={() => setActiveSection(isAdmin ? "voters" : "results")}
               className="group bg-card border border-border hover:border-brand/50 p-5 text-left transition-colors cursor-pointer flex flex-col justify-between gap-4"
             >
               <div className="flex items-center justify-between w-full">

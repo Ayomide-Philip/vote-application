@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { gooeyToast } from "goey-toast";
 import { Add01Icon, Cancel01Icon } from "hugeicons-react";
-import { CandidateItem } from "./types";
+import type { CandidateItem } from "@/server/types/election.types";
 
 interface AddCandidateModalProps {
   isOpen: boolean;

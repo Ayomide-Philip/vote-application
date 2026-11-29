@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { ElectionNotFound } from "@/components/election-detail";
-import { OverviewClient } from "@/components/election-detail/overview-client";
+import { ElectionNotFound, OverviewClient } from "@/components/election-detail";
 import { getCachedUserElection } from "@/server/cache/election";
-import type { ElectionStatus } from "@/components/election-detail/types";
+import type { ElectionStatus } from "@/server/types/election.types";
 
 interface OverviewPageProps {
   params: Promise<{

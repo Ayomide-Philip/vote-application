@@ -14,7 +14,7 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "hugeicons-react";
-import { ElectionDetailMeta } from "./types";
+import type { ElectionDetailMeta } from "@/server/types/election.types";
 
 export type ElectionSectionKey =
   | "overview"
@@ -145,7 +145,10 @@ export function ElectionWorkspaceShell({
               title="Copy accession code"
             >
               <span className="truncate">{meta.code}</span>
-              <Copy01Icon size={12} className="text-muted-foreground shrink-0" />
+              <Copy01Icon
+                size={12}
+                className="text-muted-foreground shrink-0"
+              />
               {copiedCode && (
                 <span className="absolute -top-7 right-0 px-2 py-0.5 bg-foreground text-background font-sans text-[10px] font-bold">
                   Copied
@@ -160,50 +163,50 @@ export function ElectionWorkspaceShell({
               {isAdmin ? "Administration" : "Voter Portal"}
             </span>
             <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.key;
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeSection === item.key;
 
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => {
-                    onSelectSection(item.key);
-                    setIsMobileNavOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-heading uppercase tracking-wider font-semibold transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-brand text-black border border-brand font-bold"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent"
-                  }`}
-                >
-                  <span className="flex items-center gap-3 min-w-0">
-                    <Icon
-                      size={17}
-                      className={
-                        isActive
-                          ? "text-black shrink-0"
-                          : "text-muted-foreground shrink-0"
-                      }
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </span>
-
-                  {item.badge !== undefined && (
-                    <span
-                      className={`px-1.5 py-0.5 text-[10px] font-mono font-bold ${
-                        isActive
-                          ? "bg-black/20 text-black"
-                          : "bg-brand/15 text-brand border border-brand/30"
-                      }`}
-                    >
-                      {item.badge}
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => {
+                      onSelectSection(item.key);
+                      setIsMobileNavOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-heading uppercase tracking-wider font-semibold transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-brand text-black border border-brand font-bold"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon
+                        size={17}
+                        className={
+                          isActive
+                            ? "text-black shrink-0"
+                            : "text-muted-foreground shrink-0"
+                        }
+                      />
+                      <span className="truncate">{item.label}</span>
                     </span>
-                  )}
-                </button>
-              );
-            })}
+
+                    {item.badge !== undefined && (
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] font-mono font-bold ${
+                          isActive
+                            ? "bg-black/20 text-black"
+                            : "bg-brand/15 text-brand border border-brand/30"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </nav>
           </div>
         </div>

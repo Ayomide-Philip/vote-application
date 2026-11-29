@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Cancel01Icon, CheckmarkCircle02Icon } from "hugeicons-react";
-import { VoterMember } from "./types";
+import type { VoterMember } from "@/server/types/election.types";
 
 interface VoterApprovalsPanelProps {
   voters: VoterMember[];

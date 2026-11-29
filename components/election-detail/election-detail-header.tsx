@@ -8,7 +8,7 @@ import {
   SecurityCheckIcon,
   UserAdd01Icon,
 } from "hugeicons-react";
-import { ElectionDetailMeta } from "./types";
+import type { ElectionDetailMeta } from "@/server/types/election.types";
 
 interface ElectionDetailHeaderProps {
   meta: ElectionDetailMeta;

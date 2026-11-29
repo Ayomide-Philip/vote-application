@@ -11,9 +11,11 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "hugeicons-react";
-import type { CachedUserElection } from "@/server/types/election.types";
-import { useElectionRole } from "./election-context";
-import type { ElectionStatus } from "./types";
+import type {
+  CachedUserElection,
+  ElectionStatus,
+} from "@/server/types/election.types";
+import { useElectionRole } from "../election-context";
 
 interface OverviewClientProps {
   electionId: string;
