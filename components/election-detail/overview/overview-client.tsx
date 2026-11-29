@@ -12,14 +12,16 @@ import {
   UserIcon,
 } from "hugeicons-react";
 import type {
-  CachedUserElection,
+  CachedElectionDetails,
+  CachedUserElectionRoleAndStatus,
   ElectionStatus,
 } from "@/server/types/election.types";
 import { useElectionRole } from "../election-context";
 
 interface OverviewClientProps {
   electionId: string;
-  election: CachedUserElection;
+  election: CachedElectionDetails;
+  voterStatus: CachedUserElectionRoleAndStatus["status"];
   status: ElectionStatus;
 }
 
@@ -73,6 +75,7 @@ function formatDateRange(startIso: string, endIso: string) {
 export function OverviewClient({
   electionId,
   election,
+  voterStatus,
   status,
 }: OverviewClientProps) {
   const { role } = useElectionRole();
@@ -135,12 +138,12 @@ export function OverviewClient({
     },
     {
       label: "Your Access",
-      value: isAdmin ? "Admin" : (election.voter_status ?? "Voter"),
+      value: isAdmin ? "Admin" : (voterStatus ?? "Voter"),
       capitalize: true,
       accent:
-        isAdmin || election.voter_status === "approved"
+        isAdmin || voterStatus === "approved"
           ? "text-status-confirmed"
-          : election.voter_status === "pending"
+          : voterStatus === "pending"
             ? "text-brand"
             : "text-status-rejected",
     },

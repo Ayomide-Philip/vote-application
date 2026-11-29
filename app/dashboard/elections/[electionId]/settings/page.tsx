@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import { auth } from "@/auth";
-import { getCachedUserElection } from "@/server/cache/election";
+import {
+  getCachedElection,
+  getCachedUserElectionRoleAndStatus,
+} from "@/server/cache/election";
 
 interface SettingsPageProps {
   params: Promise<{
@@ -8,14 +11,26 @@ interface SettingsPageProps {
   }>;
 }
 
+function formatDateRange(startIso: string, endIso: string) {
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+  return `${fmt.format(new Date(startIso))} — ${fmt.format(new Date(endIso))}`;
+}
+
 async function SettingsContent({ params }: SettingsPageProps) {
   const [{ electionId }, session] = await Promise.all([params, auth()]);
   const decodedId = decodeURIComponent(electionId);
-  const election = session?.user?.id
-    ? await getCachedUserElection(decodedId.trim(), session.user.id)
-    : null;
+  const [roleAndStatus, election] = session?.user?.id
+    ? await Promise.all([
+        getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
+        getCachedElection(decodedId.trim()),
+      ])
+    : [null, null];
 
-  if (election?.role !== "admin") {
+  if (roleAndStatus?.role !== "admin" || !election) {
     return (
       <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
         Only election administrators can manage election settings.
@@ -49,15 +64,21 @@ async function SettingsContent({ params }: SettingsPageProps) {
           </div>
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <span className="text-muted-foreground">Visibility</span>
-            <span className="text-foreground">Private</span>
+            <span className="text-foreground capitalize">
+              {election.election_type}
+            </span>
           </div>
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <span className="text-muted-foreground">Domain Scope</span>
-            <span className="font-mono text-foreground">@oauife.edu.ng</span>
+            <span className="font-mono text-foreground">
+              {election.election_domain_label || "All verified accounts"}
+            </span>
           </div>
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <span className="text-muted-foreground">Schedule</span>
-            <span className="text-foreground">Nov 25 – Nov 28</span>
+            <span className="text-foreground">
+              {formatDateRange(election.start_time, election.end_time)}
+            </span>
           </div>
         </div>
       </div>

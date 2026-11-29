@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ElectionNotFound, OverviewClient } from "@/components/election-detail";
-import { getCachedUserElection } from "@/server/cache/election";
+import {
+  getCachedElection,
+  getCachedUserElectionRoleAndStatus,
+} from "@/server/cache/election";
 import type { ElectionStatus } from "@/server/types/election.types";
 
 interface OverviewPageProps {
@@ -25,12 +28,12 @@ async function OverviewContent({ params }: OverviewPageProps) {
   if (!session?.user?.id) redirect("/login");
 
   const decodedId = decodeURIComponent(electionId);
-  const election = await getCachedUserElection(
-    decodedId.trim(),
-    session.user.id,
-  );
+  const [election, roleAndStatus] = await Promise.all([
+    getCachedElection(decodedId.trim()),
+    getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
+  ]);
 
-  if (!election || !election.role) {
+  if (!election || !roleAndStatus?.role) {
     return <ElectionNotFound electionId={decodedId} />;
   }
 
@@ -40,6 +43,7 @@ async function OverviewContent({ params }: OverviewPageProps) {
     <OverviewClient
       electionId={decodedId}
       election={election}
+      voterStatus={roleAndStatus.status}
       status={status}
     />
   );
