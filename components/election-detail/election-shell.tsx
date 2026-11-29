@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { ElectionRoleProvider } from "./election-context";
+import { ElectionRole, ElectionRoleProvider } from "./election-context";
 import { ElectionHeader } from "./election-header";
 import { ElectionSidebar } from "./election-sidebar";
-import { CachedUserElectionRoleAndStatus } from "@/server/types/election.types";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -30,7 +29,7 @@ function getServerSnapshot(): boolean {
 interface ElectionShellProps {
   electionId: string;
   children: React.ReactNode;
-  role: CachedUserElectionRoleAndStatus["role"] | null;
+  role: ElectionRole;
 }
 
 export function ElectionShell({
