@@ -6,21 +6,11 @@ import {
   getCachedElection,
   getCachedUserElectionRoleAndStatus,
 } from "@/server/cache/election";
-import type { ElectionStatus } from "@/server/types/election.types";
 
 interface OverviewPageProps {
   params: Promise<{
     electionId: string;
   }>;
-}
-
-function getElectionStatus(startTime: string, endTime: string): ElectionStatus {
-  const now = Date.now();
-  const start = new Date(startTime).getTime();
-  const end = new Date(endTime).getTime();
-  if (now < start) return "Upcoming";
-  if (now > end) return "Concluded";
-  return "Active";
 }
 
 async function OverviewContent({ params }: OverviewPageProps) {
@@ -37,16 +27,7 @@ async function OverviewContent({ params }: OverviewPageProps) {
     return <ElectionNotFound electionId={decodedId} />;
   }
 
-  const status = getElectionStatus(election.start_time, election.end_time);
-
-  return (
-    <OverviewClient
-      electionId={decodedId}
-      election={election}
-      voterStatus={roleAndStatus.status}
-      status={status}
-    />
-  );
+  return <OverviewClient electionId={decodedId} election={election} />;
 }
 
 export default function ElectionOverviewPage({ params }: OverviewPageProps) {

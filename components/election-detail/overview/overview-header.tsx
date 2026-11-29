@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Analytics01Icon, Copy01Icon, Ticket01Icon } from "hugeicons-react";
+import {
+  Analytics01Icon,
+  Clock01Icon,
+  Copy01Icon,
+  Ticket01Icon,
+} from "hugeicons-react";
 import type {
   CachedElectionDetails,
   ElectionStatus,
@@ -11,7 +16,6 @@ import type {
 interface OverviewHeaderProps {
   basePath: string;
   election: CachedElectionDetails;
-  status: ElectionStatus;
 }
 
 const STATUS_STYLES: Record<
@@ -35,13 +39,68 @@ const STATUS_STYLES: Record<
   },
 };
 
-export function OverviewHeader({
-  basePath,
-  election,
-  status,
-}: OverviewHeaderProps) {
+function formatDuration(ms: number): string {
+  const totalMinutes = Math.max(1, Math.ceil(ms / 60_000));
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  }
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  return `${minutes}m`;
+}
+
+function getTimeSummary(
+  now: number,
+  startIso: string,
+  endIso: string,
+): { status: ElectionStatus; label: string } {
+  const start = new Date(startIso).getTime();
+  const end = new Date(endIso).getTime();
+
+  if (now < start) {
+    return {
+      status: "Upcoming",
+      label: `Starts in ${formatDuration(start - now)}`,
+    };
+  }
+  if (now < end) {
+    return {
+      status: "Active",
+      label: `Ends in ${formatDuration(end - now)}`,
+    };
+  }
+  return {
+    status: "Concluded",
+    label: "Ended",
+  };
+}
+
+export function OverviewHeader({ basePath, election }: OverviewHeaderProps) {
   const [copied, setCopied] = useState(false);
-  const currentStatus = STATUS_STYLES[status];
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const timeout = setTimeout(update, 0);
+    const interval = setInterval(update, 30_000);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const timeSummary =
+    now !== null
+      ? getTimeSummary(now, election.start_time, election.end_time)
+      : null;
+  const currentStatus = timeSummary
+    ? STATUS_STYLES[timeSummary.status]
+    : STATUS_STYLES.Upcoming;
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(election.election_code);
@@ -53,14 +112,24 @@ export function OverviewHeader({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b-2 border-border">
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-mono font-semibold uppercase tracking-wider ${currentStatus.badge} ${currentStatus.text}`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${currentStatus.dot}`}
-            />
-            {status}
-          </span>
+          {timeSummary && (
+            <>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 border text-[10px] font-mono font-semibold uppercase tracking-wider ${currentStatus.badge} ${currentStatus.text}`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${currentStatus.dot}`}
+                />
+                {timeSummary.status}
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-border bg-card font-mono text-[10px] uppercase tracking-wider text-foreground">
+                <Clock01Icon size={11} className="text-brand shrink-0" />
+                <span>{timeSummary.label}</span>
+              </span>
+            </>
+          )}
+
           <button
             type="button"
             onClick={handleCopyCode}
