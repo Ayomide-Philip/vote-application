@@ -47,4 +47,43 @@ export const POST = auth(async (req, { params }) => {
       },
     );
   }
+
+  if (
+    title?.trim() &&
+    (title?.trim()?.length < 3 || title?.trim()?.length > 100)
+  ) {
+    return NextResponse.json(
+      {
+        error: "Title must be between 3 and 100 characters",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
+  if (
+    description?.trim() &&
+    (description?.trim()?.length < 0 || description?.trim()?.length > 255)
+  ) {
+    return NextResponse.json(
+      {
+        error: "Description must be between 0 and 255 characters",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
+  if (display_order && (display_order < 1 || display_order > 100)) {
+    return NextResponse.json(
+      {
+        error: "Display order must be between 1 and 100",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
 });

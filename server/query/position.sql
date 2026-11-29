@@ -3,8 +3,8 @@ drop table if exists positions cascade;
 create table positions (
     id uuid primary key default gen_random_uuid (),
     election_id uuid not null references elections (id) on delete cascade,
-    title text not null,
-    description text not null default '',
+    title varchar(100) not null,
+    description varchar(255) not null default '',
     display_order integer not null default 0,
     created_at timestamp
     with
