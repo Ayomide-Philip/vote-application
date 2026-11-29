@@ -7,6 +7,8 @@ import {
   getCachedUserElectionRoleAndStatus,
 } from "@/server/cache/election";
 
+export const instant = false;
+
 interface OverviewPageProps {
   params: Promise<{
     electionId: string;
