@@ -115,6 +115,6 @@ LEFT JOIN voters AS v
 WHERE e.id = $2
   AND (
       e.creator_id = $1
-      OR v.user_id IS NOT NULL
+      OR v.status IN ('approved', 'pending')
   );
 `;

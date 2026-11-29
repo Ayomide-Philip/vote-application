@@ -5,7 +5,10 @@ import {
   GET_ELECTION_BY_ID_QUERY,
   GET_USER_STATUS_AND_ROLE_QUERY,
 } from "../query/election";
-import { CachedUserElection } from "../types/election.types";
+import {
+  CachedUserElection,
+  CachedUserElectionRoleAndStatus,
+} from "../types/election.types";
 
 export const getCachedUserElection = async (
   electionId: string,
@@ -48,7 +51,7 @@ export const getCachedUserElection = async (
 export const getCachedUserElectionRoleAndStatus = async (
   electionId: string,
   userId: string | null,
-) => {
+): Promise<CachedUserElectionRoleAndStatus | null> => {
   "use cache";
 
   if (

@@ -13,3 +13,8 @@ export interface CachedUserElection {
   start_time: string;
   end_time: string;
 }
+
+export interface CachedUserElectionRoleAndStatus {
+  status: "pending" | "approved" | "rejected" | null;
+  role: "admin" | "voter" | null;
+}
