@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { pool } from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
+import { GET_USER_EXISTS_IN_ELECTION_QUERY } from "@/server/query/election";
 import {
   CREATE_POSITION_QUERY,
   GET_ALL_POSITIONS_QUERY,
@@ -256,6 +257,22 @@ export const GET = auth(async (req, { params }) => {
         },
         {
           status: 401,
+        },
+      );
+    }
+
+    const { rowCount } = await pool.query(GET_USER_EXISTS_IN_ELECTION_QUERY, [
+      userId?.trim(),
+      electionId?.trim(),
+    ]);
+
+    if ((rowCount ?? 0) === 0) {
+      return NextResponse.json(
+        {
+          error: "You are not authorized to view positions for this election",
+        },
+        {
+          status: 403,
         },
       );
     }

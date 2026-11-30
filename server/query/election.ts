@@ -136,3 +136,15 @@ from
     inner join users as u on e.creator_id = u.id where
     e.id = $1
 `;
+
+export const GET_USER_EXISTS_IN_ELECTION_QUERY = `
+SELECT id 
+FROM elections 
+WHERE creator_id = $1 and id =$2
+
+UNION
+
+SELECT election_id 
+FROM voters 
+WHERE user_id = $1 and election_id = $2;
+`;
