@@ -15,4 +15,6 @@ export const POST = auth(async (req, { params }) => {
 
   const userId = req.auth.user.id;
   const { electionId } = await params;
+
+  
 });

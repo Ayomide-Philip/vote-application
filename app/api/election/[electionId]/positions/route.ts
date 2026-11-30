@@ -5,6 +5,7 @@ import {
   CREATE_POSITION_QUERY,
   GET_ALL_POSITIONS_QUERY,
 } from "@/server/query/position";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 export const POST = auth(async (req, { params }) => {
@@ -152,12 +153,32 @@ export const POST = auth(async (req, { params }) => {
       );
     }
 
+    const { rowCount: electionRowCount } = await pool.query(
+      `SELECT id FROM elections where creator_id = $1 and id = $2`,
+      [userId?.trim(), electionId?.trim()],
+    );
+
+    if ((electionRowCount ?? 0) === 0) {
+      return NextResponse.json(
+        {
+          error: "You are not authorized to create positions for this election",
+        },
+        {
+          status: 403,
+        },
+      );
+    }
+
     await pool.query(CREATE_POSITION_QUERY, [
       electionId?.trim(),
       title?.trim(),
       description?.trim(),
       display_order,
     ]);
+
+    revalidateTag(`election-positions-${electionId?.trim()}`, {
+      expire: 0,
+    });
 
     return NextResponse.json(
       {
