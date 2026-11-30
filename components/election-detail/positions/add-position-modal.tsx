@@ -3,34 +3,32 @@
 import { useState } from "react";
 import { gooeyToast } from "goey-toast";
 import { Add01Icon, Cancel01Icon } from "hugeicons-react";
-import type { PositionItem } from "@/server/types/election.types";
 
 interface AddPositionModalProps {
   isOpen: boolean;
   onClose: () => void;
   existingTitles: string[];
-  nextOrder: number;
-  onAdd: (position: Omit<PositionItem, "id" | "election_id">) => void;
+  onAdd: (position: { title: string; description: string }) => Promise<boolean>;
 }
 
 export function AddPositionModal({
   isOpen,
   onClose,
   existingTitles,
-  nextOrder,
   onAdd,
 }: AddPositionModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [displayOrder, setDisplayOrder] = useState(String(nextOrder));
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const cleanTitle = title.trim();
     const cleanDescription = description.trim();
-    const orderNum = Number(displayOrder);
 
     if (cleanTitle.length < 3 || cleanTitle.length > 100) {
       gooeyToast.error("Title must be between 3 and 100 characters.");
@@ -51,22 +49,20 @@ export function AddPositionModal({
       return;
     }
 
-    if (!Number.isInteger(orderNum) || orderNum < 1 || orderNum > 100) {
-      gooeyToast.error("Display order must be between 1 and 100.");
-      return;
+    setIsSubmitting(true);
+    try {
+      const ok = await onAdd({
+        title: cleanTitle,
+        description: cleanDescription,
+      });
+      if (ok) {
+        setTitle("");
+        setDescription("");
+        onClose();
+      }
+    } finally {
+      setIsSubmitting(false);
     }
-
-    onAdd({
-      title: cleanTitle,
-      description: cleanDescription,
-      display_order: orderNum,
-    });
-
-    gooeyToast.success(`Added "${cleanTitle}" position.`);
-    setTitle("");
-    setDescription("");
-    setDisplayOrder(String(nextOrder + 1));
-    onClose();
   };
 
   return (
@@ -83,7 +79,8 @@ export function AddPositionModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-muted-foreground hover:text-foreground border border-transparent hover:border-border transition-colors cursor-pointer"
+          disabled={isSubmitting}
+          className="absolute top-4 right-4 p-1.5 text-muted-foreground hover:text-foreground border border-transparent hover:border-border transition-colors cursor-pointer disabled:opacity-50"
           aria-label="Close"
         >
           <Cancel01Icon size={18} />
@@ -97,40 +94,25 @@ export function AddPositionModal({
             Add New Position
           </h2>
           <p className="text-xs font-sans text-muted-foreground">
-            Define an office and its ballot display order.
+            Order is assigned automatically. You can drag cards to reorder
+            them anytime before voting starts.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2 space-y-1.5">
-              <label className="text-xs font-sans font-medium text-foreground block">
-                Title
-              </label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Treasurer"
-                className="text-input h-10 text-xs font-sans w-full"
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-sans font-medium text-foreground block">
-                Order
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={displayOrder}
-                onChange={(e) => setDisplayOrder(e.target.value)}
-                className="text-input h-10 text-xs font-sans w-full"
-                required
-              />
-            </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-sans font-medium text-foreground block">
+              Title
+            </label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Treasurer"
+              className="text-input h-10 text-xs font-sans w-full"
+              disabled={isSubmitting}
+              required
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -144,6 +126,7 @@ export function AddPositionModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Briefly describe the responsibilities of this office..."
               className="text-input p-3 text-xs font-sans w-full resize-none"
+              disabled={isSubmitting}
               required
             />
           </div>
@@ -152,16 +135,18 @@ export function AddPositionModal({
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-secondary h-10 px-4 text-xs cursor-pointer"
+              disabled={isSubmitting}
+              className="btn btn-secondary h-10 px-4 text-xs cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="btn btn-primary h-10 px-5 text-xs flex items-center gap-1.5 cursor-pointer"
+              disabled={isSubmitting}
+              className="btn btn-primary h-10 px-5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <Add01Icon size={14} />
-              <span>Add Position</span>
+              <span>{isSubmitting ? "Adding..." : "Add Position"}</span>
             </button>
           </div>
         </form>

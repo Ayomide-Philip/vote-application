@@ -40,11 +40,9 @@ export const POST = auth(async (req, { params }) => {
     );
   }
 
-  const { title, description, display_order } = await req
-    .json()
-    .catch(() => ({}));
+  const { title, description } = await req.json().catch(() => ({}));
 
-  if (!title?.trim() || !description?.trim() || !display_order) {
+  if (!title?.trim() || !description?.trim()) {
     return NextResponse.json(
       {
         error: "Missing required fields",
@@ -76,17 +74,6 @@ export const POST = auth(async (req, { params }) => {
     return NextResponse.json(
       {
         error: "Description must be between 0 and 255 characters",
-      },
-      {
-        status: 400,
-      },
-    );
-  }
-
-  if (display_order && (display_order < 1 || display_order > 100)) {
-    return NextResponse.json(
-      {
-        error: "Display order must be between 1 and 100",
       },
       {
         status: 400,
@@ -188,11 +175,17 @@ export const POST = auth(async (req, { params }) => {
       );
     }
 
+    const { rows: orderRows } = await pool.query(
+      "SELECT COALESCE(MAX(display_order), 0) + 1 AS next_order FROM positions WHERE election_id = $1",
+      [electionId?.trim()],
+    );
+    const nextOrder = Number(orderRows[0]?.next_order ?? 1);
+
     const { rows } = await pool.query(CREATE_POSITION_QUERY, [
       electionId?.trim(),
       title?.trim(),
       description?.trim(),
-      display_order,
+      nextOrder,
     ]);
 
     revalidateTag(`election-positions-${electionId?.trim()}`, {
@@ -317,6 +310,126 @@ export const GET = auth(async (req, { params }) => {
       {
         status: 500,
       },
+    );
+  }
+});
+
+
+export const PATCH = auth(async (req, { params }) => {
+  if (!req.auth || !req.auth.user) {
+    return NextResponse.json(
+      { error: "Unauthorized Access" },
+      { status: 401 },
+    );
+  }
+
+  const userId = req.auth.user.id;
+  const { electionId } = await params;
+
+  if (
+    !electionId?.trim() ||
+    !UUID_REGEX.test(electionId?.trim()) ||
+    !userId?.trim() ||
+    !UUID_REGEX.test(userId?.trim())
+  ) {
+    return NextResponse.json(
+      { error: "Invalid parameters" },
+      { status: 400 },
+    );
+  }
+
+  const body = await req.json().catch(() => ({}));
+  const orderedIds: unknown = body?.orderedIds;
+
+  if (
+    !Array.isArray(orderedIds) ||
+    orderedIds.length === 0 ||
+    !orderedIds.every(
+      (id) => typeof id === "string" && UUID_REGEX.test(id.trim()),
+    )
+  ) {
+    return NextResponse.json(
+      { error: "Invalid position order list" },
+      { status: 400 },
+    );
+  }
+
+  const cleanIds = orderedIds.map((id: string) => id.trim());
+
+  try {
+    const existingUser = await pool.query(
+      "SELECT id, is_verified FROM users WHERE id = $1",
+      [userId.trim()],
+    );
+
+    if (existingUser.rowCount === 0) {
+      return NextResponse.json(
+        { error: "Unauthorized Access" },
+        { status: 400 },
+      );
+    }
+
+    if (!existingUser.rows[0].is_verified) {
+      return NextResponse.json(
+        { error: "Email not verified" },
+        { status: 401 },
+      );
+    }
+
+    const electionDetails = await pool.query(
+      "SELECT creator_id, start_time, end_time FROM elections WHERE id = $1 AND creator_id = $2",
+      [electionId.trim(), userId.trim()],
+    );
+
+    if (electionDetails.rowCount === 0) {
+      return NextResponse.json(
+        { error: "You are not authorized to reorder positions" },
+        { status: 403 },
+      );
+    }
+
+    const now = new Date();
+    const startTime = new Date(electionDetails.rows[0].start_time);
+    const endTime = new Date(electionDetails.rows[0].end_time);
+
+    if (now >= startTime) {
+      return NextResponse.json(
+        {
+          error:
+            now > endTime
+              ? "Cannot reorder positions after the election has ended"
+              : "Cannot reorder positions after the election has started",
+        },
+        { status: 400 },
+      );
+    }
+
+    await pool.query(
+      `UPDATE positions AS p
+       SET display_order = v.new_order,
+           updated_at = NOW()
+       FROM (
+         SELECT id::uuid, ord::int AS new_order
+         FROM UNNEST($1::uuid[]) WITH ORDINALITY AS t(id, ord)
+       ) AS v
+       WHERE p.id = v.id
+         AND p.election_id = $2`,
+      [cleanIds, electionId.trim()],
+    );
+
+    revalidateTag(`election-positions-${electionId.trim()}`, {
+      expire: 0,
+    });
+
+    return NextResponse.json(
+      { message: "Positions reordered successfully" },
+      { status: 200 },
+    );
+  } catch (err) {
+    console.log(err);
+    return NextResponse.json(
+      { error: "Unable to reorder positions" },
+      { status: 500 },
     );
   }
 });

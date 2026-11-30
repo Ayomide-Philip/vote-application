@@ -45,14 +45,10 @@ export function PositionsClient({
   const hasEnded = now !== null && now > new Date(endTime).getTime();
   const canEdit = isAdmin && !hasStarted;
 
-  const nextOrder =
-    positions.length > 0
-      ? Math.max(...positions.map((p) => p.display_order)) + 1
-      : 1;
-
-  const handleAddPosition = async (
-    data: Omit<PositionItem, "id" | "election_id">,
-  ): Promise<boolean> => {
+  const handleAddPosition = async (data: {
+    title: string;
+    description: string;
+  }): Promise<boolean> => {
     try {
       const res = await fetch(
         `/api/election/${encodeURIComponent(electionId)}/positions`,
@@ -107,6 +103,42 @@ export function PositionsClient({
     }
   };
 
+  const handleReorderPositions = async (orderedIds: string[]) => {
+    const previous = positions;
+    const orderMap = new Map(orderedIds.map((id, idx) => [id, idx + 1]));
+
+    setPositions((prev) =>
+      prev.map((p) => ({
+        ...p,
+        display_order: orderMap.get(p.id) ?? p.display_order,
+      })),
+    );
+
+    try {
+      const res = await fetch(
+        `/api/election/${encodeURIComponent(electionId)}/positions`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderedIds }),
+        },
+      );
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPositions(previous);
+        gooeyToast.error(json.error || "Unable to reorder positions.");
+        return;
+      }
+
+      gooeyToast.success(json.message || "Positions reordered.");
+      router.refresh();
+    } catch {
+      setPositions(previous);
+      gooeyToast.error("Network error while reordering positions.");
+    }
+  };
+
   return (
     <div className="space-y-6 text-left">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-border">
@@ -121,7 +153,7 @@ export function PositionsClient({
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground font-sans">
             {canEdit
-              ? "Configure contested offices and their ballot order."
+              ? "Configure contested offices and drag cards to set their ballot order."
               : "Contested offices configured for this election."}
           </p>
         </div>
@@ -143,7 +175,7 @@ export function PositionsClient({
           <LockKeyIcon size={15} className="text-brand shrink-0" />
           <span>
             {hasEnded
-              ? "This election has ended. Positions can no longer be added or removed."
+              ? "This election has ended. Positions can no longer be added, reordered, or removed."
               : "Voting has started. Positions are locked and can no longer be modified."}
           </span>
         </div>
@@ -155,6 +187,7 @@ export function PositionsClient({
         deletingId={deletingId}
         readOnly={!canEdit}
         onRemovePosition={handleRemovePosition}
+        onReorderPositions={handleReorderPositions}
       />
 
       {canEdit && (
@@ -162,7 +195,6 @@ export function PositionsClient({
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}
           existingTitles={positions.map((p) => p.title)}
-          nextOrder={nextOrder}
           onAdd={handleAddPosition}
         />
       )}
