@@ -7,6 +7,7 @@ interface PositionsPanelProps {
   positions: PositionItem[];
   candidateCounts: Record<string, number>;
   onRemovePosition?: (positionId: string) => void;
+  deletingId?: string | null;
   readOnly?: boolean;
 }
 
@@ -14,6 +15,7 @@ export function PositionsPanel({
   positions,
   candidateCounts,
   onRemovePosition,
+  deletingId = null,
   readOnly = false,
 }: PositionsPanelProps) {
   const sortedPositions = [...positions].sort(
@@ -60,7 +62,8 @@ export function PositionsPanel({
                   <button
                     type="button"
                     onClick={() => onRemovePosition(pos.id)}
-                    className="p-1.5 text-muted-foreground hover:text-status-rejected border border-transparent hover:border-border transition-colors cursor-pointer"
+                    disabled={deletingId === pos.id}
+                    className="p-1.5 text-muted-foreground hover:text-status-rejected border border-transparent hover:border-border transition-colors cursor-pointer disabled:opacity-50"
                     title="Remove position"
                     aria-label={`Remove ${pos.title}`}
                   >

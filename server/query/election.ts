@@ -148,3 +148,5 @@ SELECT election_id
 FROM voters 
 WHERE user_id = $1 and election_id = $2;
 `;
+
+export const GET_USER_IS_ADMIN_OF_ELECTION_QUERY = `select 1 from elections where id = $1 and creator_id = $2`;

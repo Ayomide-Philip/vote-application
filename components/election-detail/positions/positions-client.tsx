@@ -24,6 +24,7 @@ export function PositionsClient({
 
   const [positions, setPositions] = useState<PositionItem[]>(initialPositions);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const nextOrder =
     positions.length > 0
@@ -61,6 +62,32 @@ export function PositionsClient({
     }
   };
 
+  const handleRemovePosition = async (positionId: string) => {
+    if (deletingId) return;
+    setDeletingId(positionId);
+
+    try {
+      const res = await fetch(
+        `/api/election/${encodeURIComponent(electionId)}/positions/${encodeURIComponent(positionId)}`,
+        { method: "DELETE" },
+      );
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        gooeyToast.error(json.error || "Unable to delete position.");
+        return;
+      }
+
+      setPositions((prev) => prev.filter((p) => p.id !== positionId));
+      gooeyToast.success(json.message || "Position deleted successfully.");
+      router.refresh();
+    } catch {
+      gooeyToast.error("Network error while deleting position.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="space-y-6 text-left">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-border">
@@ -95,7 +122,9 @@ export function PositionsClient({
       <PositionsPanel
         positions={positions}
         candidateCounts={{}}
+        deletingId={deletingId}
         readOnly={!isAdmin}
+        onRemovePosition={handleRemovePosition}
       />
 
       {isAdmin && (
