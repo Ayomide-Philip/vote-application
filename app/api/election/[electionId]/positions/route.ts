@@ -314,13 +314,9 @@ export const GET = auth(async (req, { params }) => {
   }
 });
 
-
 export const PATCH = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
-    return NextResponse.json(
-      { error: "Unauthorized Access" },
-      { status: 401 },
-    );
+    return NextResponse.json({ error: "Unauthorized Access" }, { status: 401 });
   }
 
   const userId = req.auth.user.id;
@@ -332,10 +328,7 @@ export const PATCH = auth(async (req, { params }) => {
     !userId?.trim() ||
     !UUID_REGEX.test(userId?.trim())
   ) {
-    return NextResponse.json(
-      { error: "Invalid parameters" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Invalid parameters" }, { status: 400 });
   }
 
   const body = await req.json().catch(() => ({}));
