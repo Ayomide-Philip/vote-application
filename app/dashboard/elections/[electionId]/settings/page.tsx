@@ -26,7 +26,7 @@ async function SettingsContent({ params }: SettingsPageProps) {
   const [roleAndStatus, election] = session?.user?.id
     ? await Promise.all([
         getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
-        getCachedElection(decodedId.trim()),
+        getCachedElection(decodedId.trim(), session.user.id),
       ])
     : [null, null];
 

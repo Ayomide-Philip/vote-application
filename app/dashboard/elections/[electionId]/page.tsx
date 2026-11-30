@@ -21,7 +21,7 @@ async function OverviewContent({ params }: OverviewPageProps) {
 
   const decodedId = decodeURIComponent(electionId);
   const [election, roleAndStatus] = await Promise.all([
-    getCachedElection(decodedId.trim()),
+    getCachedElection(decodedId.trim(), session.user.id),
     getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
   ]);
 

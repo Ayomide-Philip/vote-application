@@ -3,6 +3,7 @@ import { UUID_REGEX } from "../lib/validation";
 import pool from "../config/db";
 import {
   GET_ELECTION_DETAILS_QUERY,
+  GET_USER_EXISTS_IN_ELECTION_QUERY,
   GET_USER_STATUS_AND_ROLE_QUERY,
 } from "../query/election";
 import {
@@ -45,6 +46,7 @@ export const getCachedUserElectionRoleAndStatus = async (
 
 export const getCachedElection = async (
   electionId: string,
+  userId: string | null,
 ): Promise<CachedElectionDetails | null> => {
   "use cache";
   if (!electionId || !UUID_REGEX.test(electionId?.trim())) return null;
@@ -56,6 +58,13 @@ export const getCachedElection = async (
   });
 
   cacheTag(`election-${electionId?.trim()}`);
+
+  const { rowCount: userExists } = await pool.query(
+    GET_USER_EXISTS_IN_ELECTION_QUERY,
+    [userId?.trim(), electionId?.trim()],
+  );
+
+  if (userExists === 0) return null;
 
   const { rows, rowCount } = await pool.query(GET_ELECTION_DETAILS_QUERY, [
     electionId?.trim(),
@@ -73,7 +82,10 @@ export const getCachedElection = async (
   };
 };
 
-export const getCachedElectionPositions = async (electionId: string) => {
+export const getCachedElectionPositions = async (
+  electionId: string,
+  userId: string | null,
+) => {
   "use cache";
 
   if (!electionId?.trim() || !UUID_REGEX.test(electionId?.trim())) return null;
@@ -85,6 +97,13 @@ export const getCachedElectionPositions = async (electionId: string) => {
   });
 
   cacheTag(`election-positions-${electionId?.trim()}`);
+
+  const { rowCount } = await pool.query(GET_USER_EXISTS_IN_ELECTION_QUERY, [
+    userId?.trim(),
+    electionId?.trim(),
+  ]);
+
+  if (rowCount === 0) return null;
 
   const { rows } = await pool.query(GET_ALL_POSITIONS_QUERY, [
     electionId?.trim(),
