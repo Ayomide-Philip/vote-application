@@ -6,7 +6,7 @@ import type { PositionItem } from "@/server/types/election.types";
 interface PositionsPanelProps {
   positions: PositionItem[];
   candidateCounts: Record<string, number>;
-  onRemovePosition: (positionId: string) => void;
+  onRemovePosition?: (positionId: string) => void;
   readOnly?: boolean;
 }
 
@@ -56,7 +56,7 @@ export function PositionsPanel({
                   #{orderLabel}
                 </span>
 
-                {!readOnly && (
+                {!readOnly && onRemovePosition && (
                   <button
                     type="button"
                     onClick={() => onRemovePosition(pos.id)}
