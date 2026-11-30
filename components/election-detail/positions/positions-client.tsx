@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
-import { Add01Icon } from "hugeicons-react";
+import { Add01Icon, LockKeyIcon } from "hugeicons-react";
 import type { PositionItem } from "@/server/types/election.types";
 import { useElectionRole } from "../election-context";
 import { AddPositionModal } from "./add-position-modal";
@@ -12,11 +12,15 @@ import { PositionsPanel } from "./positions-panel";
 interface PositionsClientProps {
   electionId: string;
   initialPositions: PositionItem[];
+  startTime: string;
+  endTime: string;
 }
 
 export function PositionsClient({
   electionId,
   initialPositions,
+  startTime,
+  endTime,
 }: PositionsClientProps) {
   const router = useRouter();
   const { role } = useElectionRole();
@@ -25,6 +29,21 @@ export function PositionsClient({
   const [positions, setPositions] = useState<PositionItem[]>(initialPositions);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    const timeout = setTimeout(update, 0);
+    const interval = setInterval(update, 30_000);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
+  }, []);
+
+  const hasStarted = now !== null && now >= new Date(startTime).getTime();
+  const hasEnded = now !== null && now > new Date(endTime).getTime();
+  const canEdit = isAdmin && !hasStarted;
 
   const nextOrder =
     positions.length > 0
@@ -101,13 +120,13 @@ export function PositionsClient({
             </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground font-sans">
-            {isAdmin
+            {canEdit
               ? "Configure contested offices and their ballot order."
               : "Contested offices configured for this election."}
           </p>
         </div>
 
-        {isAdmin && (
+        {canEdit && (
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
@@ -119,15 +138,26 @@ export function PositionsClient({
         )}
       </div>
 
+      {isAdmin && hasStarted && (
+        <div className="px-4 py-3 border border-border bg-card text-xs font-sans text-muted-foreground flex items-center gap-2.5">
+          <LockKeyIcon size={15} className="text-brand shrink-0" />
+          <span>
+            {hasEnded
+              ? "This election has ended. Positions can no longer be added or removed."
+              : "Voting has started. Positions are locked and can no longer be modified."}
+          </span>
+        </div>
+      )}
+
       <PositionsPanel
         positions={positions}
         candidateCounts={{}}
         deletingId={deletingId}
-        readOnly={!isAdmin}
+        readOnly={!canEdit}
         onRemovePosition={handleRemovePosition}
       />
 
-      {isAdmin && (
+      {canEdit && (
         <AddPositionModal
           isOpen={isAddModalOpen}
           onClose={() => setIsAddModalOpen(false)}

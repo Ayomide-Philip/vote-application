@@ -1,7 +1,6 @@
 import { auth } from "@/auth";
 import pool from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
-import { GET_USER_IS_ADMIN_OF_ELECTION_QUERY } from "@/server/query/election";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
@@ -66,15 +65,33 @@ export const DELETE = auth(async (req, { params }) => {
       );
     }
 
-    const { rowCount } = await pool.query(GET_USER_IS_ADMIN_OF_ELECTION_QUERY, [
-      electionId?.trim(),
-      userId?.trim(),
-    ]);
+    const { rows: electionRows, rowCount } = await pool.query(
+      "SELECT start_time, end_time FROM elections WHERE id = $1 AND creator_id = $2",
+      [electionId?.trim(), userId?.trim()],
+    );
 
     if (rowCount === 0) {
       return NextResponse.json(
         {
           error: "You dont have permission to delete the position",
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    const now = new Date();
+    const startTime = new Date(electionRows[0].start_time);
+    const endTime = new Date(electionRows[0].end_time);
+
+    if (now >= startTime) {
+      return NextResponse.json(
+        {
+          error:
+            now > endTime
+              ? "Cannot delete positions after the election has ended"
+              : "Cannot delete positions after the election has started",
         },
         {
           status: 400,

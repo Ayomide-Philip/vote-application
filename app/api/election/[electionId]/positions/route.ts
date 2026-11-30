@@ -123,7 +123,7 @@ export const POST = auth(async (req, { params }) => {
     }
 
     const electionDetails = await pool.query(
-      `select creator_id from elections where id = $1 and creator_id = $2`,
+      `select creator_id, start_time, end_time from elections where id = $1 and creator_id = $2`,
       [electionId?.trim(), userId?.trim()],
     );
 
@@ -134,6 +134,24 @@ export const POST = auth(async (req, { params }) => {
         },
         {
           status: 403,
+        },
+      );
+    }
+
+    const now = new Date();
+    const startTime = new Date(electionDetails.rows[0].start_time);
+    const endTime = new Date(electionDetails.rows[0].end_time);
+
+    if (now >= startTime) {
+      return NextResponse.json(
+        {
+          error:
+            now > endTime
+              ? "Cannot add positions after the election has ended"
+              : "Cannot add positions after the election has started",
+        },
+        {
+          status: 400,
         },
       );
     }

@@ -1,7 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { ElectionNotFound, PositionsClient } from "@/components/election-detail";
+import {
+  ElectionNotFound,
+  PositionsClient,
+} from "@/components/election-detail";
+import { getCachedElection } from "@/server/cache/election";
 import { getCachedPositions } from "@/server/cache/position";
 import type { PositionItem } from "@/server/types/election.types";
 
@@ -18,9 +22,12 @@ async function PositionsContent({ params }: PositionsPageProps) {
   if (!session?.user?.id) redirect("/login");
 
   const decodedId = decodeURIComponent(electionId).trim();
-  const positions = await getCachedPositions(decodedId, session.user.id);
+  const [positions, election] = await Promise.all([
+    getCachedPositions(decodedId, session.user.id),
+    getCachedElection(decodedId, session.user.id),
+  ]);
 
-  if (positions === null) {
+  if (positions === null || !election) {
     return <ElectionNotFound />;
   }
 
@@ -28,6 +35,8 @@ async function PositionsContent({ params }: PositionsPageProps) {
     <PositionsClient
       electionId={decodedId}
       initialPositions={positions as PositionItem[]}
+      startTime={election.start_time}
+      endTime={election.end_time}
     />
   );
 }
