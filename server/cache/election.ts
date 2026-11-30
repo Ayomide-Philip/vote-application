@@ -10,7 +10,6 @@ import {
   CachedElectionDetails,
   CachedUserElectionRoleAndStatus,
 } from "../types/election.types";
-import { GET_ALL_POSITIONS_QUERY } from "../query/position";
 
 export const getCachedUserElectionRoleAndStatus = async (
   electionId: string,
@@ -80,34 +79,4 @@ export const getCachedElection = async (
     end_time: new Date(election.end_time).toISOString(),
     created_at: new Date(election.created_at).toISOString(),
   };
-};
-
-export const getCachedElectionPositions = async (
-  electionId: string,
-  userId: string | null,
-) => {
-  "use cache";
-
-  if (!electionId?.trim() || !UUID_REGEX.test(electionId?.trim())) return null;
-
-  cacheLife({
-    stale: 60 * 60,
-    revalidate: 60 * 60,
-    expire: 60 * 60 * 2,
-  });
-
-  cacheTag(`election-positions-${electionId?.trim()}`);
-
-  const { rowCount } = await pool.query(GET_USER_EXISTS_IN_ELECTION_QUERY, [
-    userId?.trim(),
-    electionId?.trim(),
-  ]);
-
-  if (rowCount === 0) return null;
-
-  const { rows } = await pool.query(GET_ALL_POSITIONS_QUERY, [
-    electionId?.trim(),
-  ]);
-
-  return rows;
 };

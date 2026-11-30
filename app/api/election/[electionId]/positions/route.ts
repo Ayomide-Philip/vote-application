@@ -170,7 +170,7 @@ export const POST = auth(async (req, { params }) => {
       );
     }
 
-    await pool.query(CREATE_POSITION_QUERY, [
+    const { rows } = await pool.query(CREATE_POSITION_QUERY, [
       electionId?.trim(),
       title?.trim(),
       description?.trim(),
@@ -184,6 +184,7 @@ export const POST = auth(async (req, { params }) => {
     return NextResponse.json(
       {
         message: "Position created successfully",
+        position: rows[0],
       },
       {
         status: 201,

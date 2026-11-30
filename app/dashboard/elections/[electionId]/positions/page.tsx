@@ -75,9 +75,6 @@ export default function ElectionPositionsPage() {
             <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
               Positions
             </h1>
-            <span className="px-2.5 py-0.5 border border-border bg-card font-sans text-[11px] font-medium text-muted-foreground tabular-nums">
-              {positions.length}
-            </span>
           </div>
           <p className="text-xs sm:text-sm text-muted-foreground font-sans">
             {isAdmin
