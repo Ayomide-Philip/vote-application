@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect, useCallback } from "react";
 import { gooeyToast } from "goey-toast";
 import { ElectionCardItem, ElectionStatus } from "./types";

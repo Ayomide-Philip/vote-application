@@ -17,7 +17,8 @@ export function PositionsPanel({
   readOnly = false,
 }: PositionsPanelProps) {
   const sortedPositions = [...positions].sort(
-    (a, b) => a.display_order - b.display_order || a.title.localeCompare(b.title),
+    (a, b) =>
+      a.display_order - b.display_order || a.title.localeCompare(b.title),
   );
 
   if (sortedPositions.length === 0) {
