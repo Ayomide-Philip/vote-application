@@ -14,7 +14,3 @@ create table if not exists candidates (
 create unique index candidates_election_user_idx on candidates (election_id, user_id);
 
 create index candidates_position_id_idx on candidates (position_id);
-
-create unique index candidates_election_user_idx on candidates (election_id, user_id);
-
-create index candidates_position_id_idx on candidates (position_id);

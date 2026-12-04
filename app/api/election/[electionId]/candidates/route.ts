@@ -1,56 +1,43 @@
 import { auth } from "@/auth";
 import pool from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
-import {
-  GET_USER_EXISTS_IN_ELECTION_QUERY,
-  GET_USER_IS_ADMIN_OF_ELECTION_QUERY,
-} from "@/server/query/election";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
 export const POST = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
-    return NextResponse.json(
-      {
-        error: "Unauthorized Access",
-      },
-      {
-        status: 401,
-      },
-    );
+    return NextResponse.json({ error: "Unauthorized Access" }, { status: 401 });
   }
 
-  const adminUserId = req.auth.user.id;
-  const { electionId } = await params;
-  const { email, department, position_id, manifesto } = await req
-    .json()
-    .catch(() => ({}));
+  const adminUserId = req.auth.user.id?.trim() ?? "";
+  const { electionId: rawElectionId } = await params;
+  const electionId = rawElectionId?.trim() ?? "";
+
+  const body = await req.json().catch(() => ({}));
+  const email =
+    typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+  const department =
+    typeof body?.department === "string" ? body.department.trim() : "";
+  const positionId =
+    typeof body?.position_id === "string" ? body.position_id.trim() : "";
+  const manifesto =
+    typeof body?.manifesto === "string" ? body.manifesto.trim() : "";
 
   if (
-    !adminUserId?.trim() ||
-    !electionId?.trim() ||
-    !position_id?.trim() ||
+    !adminUserId ||
+    !electionId ||
+    !positionId ||
     !UUID_REGEX.test(electionId) ||
-    !UUID_REGEX.test(position_id) ||
+    !UUID_REGEX.test(positionId) ||
     !UUID_REGEX.test(adminUserId)
   ) {
-    return NextResponse.json(
-      {
-        error: "Invalid Parameters",
-      },
-      {
-        status: 400,
-      },
-    );
+    return NextResponse.json({ error: "Invalid Parameters" }, { status: 400 });
   }
 
-  if (!email?.trim() || !department?.trim() || !manifesto?.trim()) {
+  if (!email || !department || !manifesto) {
     return NextResponse.json(
-      {
-        error: "Missing Required Fields",
-      },
-      {
-        status: 400,
-      },
+      { error: "Missing Required Fields" },
+      { status: 400 },
     );
   }
 
@@ -62,12 +49,8 @@ export const POST = auth(async (req, { params }) => {
 
     if (existingUser.rowCount === 0) {
       return NextResponse.json(
-        {
-          error: "Unauthorized Access",
-        },
-        {
-          status: 401,
-        },
+        { error: "Unauthorized Access" },
+        { status: 401 },
       );
     }
 
@@ -77,41 +60,47 @@ export const POST = auth(async (req, { params }) => {
           error:
             "Email address not verified. Please verify your email address to access this resource.",
         },
-        {
-          status: 403,
-        },
+        { status: 403 },
       );
     }
 
-    const { rowCount: isAdminRowCount } = await pool.query(
-      GET_USER_IS_ADMIN_OF_ELECTION_QUERY,
+    const { rows: electionRows, rowCount: isAdminRowCount } = await pool.query(
+      "SELECT start_time, end_time FROM elections WHERE id = $1 AND creator_id = $2",
       [electionId, adminUserId],
     );
 
     if (isAdminRowCount === 0) {
       return NextResponse.json(
+        { error: "You are not authorized to add candidates to this election" },
+        { status: 403 },
+      );
+    }
+
+    const now = new Date();
+    const startTime = new Date(electionRows[0].start_time);
+    const endTime = new Date(electionRows[0].end_time);
+
+    if (now >= startTime) {
+      return NextResponse.json(
         {
-          error: "You are not authorized to add candidates to this election",
+          error:
+            now > endTime
+              ? "Cannot add candidates after the election has ended"
+              : "Cannot add candidates after the election has started",
         },
-        {
-          status: 403,
-        },
+        { status: 400 },
       );
     }
 
     const { rows: existingUserRows } = await pool.query(
-      `select id from users where email = $1`,
+      "SELECT id FROM users WHERE lower(email) = $1",
       [email],
     );
 
     if (existingUserRows.length === 0) {
       return NextResponse.json(
-        {
-          error: "User with the provided email does not exist",
-        },
-        {
-          status: 404,
-        },
+        { error: "User with the provided email does not exist" },
+        { status: 404 },
       );
     }
 
@@ -119,76 +108,68 @@ export const POST = auth(async (req, { params }) => {
 
     if (candidateUserId === adminUserId) {
       return NextResponse.json(
-        {
-          error: "You cannot add yourself as a candidate",
-        },
-        {
-          status: 400,
-        },
+        { error: "You cannot add yourself as a candidate" },
+        { status: 400 },
       );
     }
 
-    const { rowCount: userExistsInElection } = await pool.query(
-      GET_USER_EXISTS_IN_ELECTION_QUERY,
+    const { rowCount: approvedVoterCount } = await pool.query(
+      "SELECT id FROM voters WHERE user_id = $1 AND election_id = $2 AND status = 'approved'",
       [candidateUserId, electionId],
     );
 
-    if (userExistsInElection === 0) {
+    if (approvedVoterCount === 0) {
       return NextResponse.json(
-        {
-          error: "User is not part of this election",
-        },
-        {
-          status: 400,
-        },
+        { error: "User must be an approved voter in this election" },
+        { status: 400 },
       );
     }
 
     const { rowCount: positionExists } = await pool.query(
-      `select id from positions where id = $1 and election_id = $2`,
-      [position_id, electionId],
+      "SELECT id FROM positions WHERE id = $1 AND election_id = $2",
+      [positionId, electionId],
     );
 
     if (positionExists === 0) {
       return NextResponse.json(
-        {
-          error: "Position does not exist in this election",
-        },
-        {
-          status: 400,
-        },
+        { error: "Position does not exist in this election" },
+        { status: 400 },
       );
     }
 
     const { rowCount: candidateExists } = await pool.query(
-      `select id from candidates where user_id = $1 and election_id = $2`,
+      "SELECT id FROM candidates WHERE user_id = $1 AND election_id = $2",
       [candidateUserId, electionId],
     );
 
     if ((candidateExists ?? 0) > 0) {
       return NextResponse.json(
-        {
-          error: "User is already a candidate in this election",
-        },
-        {
-          status: 400,
-        },
+        { error: "User is already a candidate in this election" },
+        { status: 400 },
       );
     }
 
-    await pool.query(
-      `INSERT INTO candidates (user_id, election_id, department, manifesto, position_id) VALUES ($1, $2, $3, $4, $5)`,
-      [candidateUserId, electionId, department, manifesto, position_id],
+    const { rows: insertedRows } = await pool.query(
+      `INSERT INTO candidates (user_id, election_id, department, manifesto, position_id)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, user_id, election_id, department, manifesto, position_id, created_at`,
+      [candidateUserId, electionId, department, manifesto, positionId],
     );
-  } catch (err) {
-    console.log(err);
+
+    revalidateTag(`election-candidates-${electionId}`, { expire: 0 });
+
     return NextResponse.json(
       {
-        error: "Cannot Add Candidate",
+        message: "Candidate added successfully",
+        candidate: insertedRows[0],
       },
-      {
-        status: 500,
-      },
+      { status: 201 },
+    );
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json(
+      { error: "Cannot Add Candidate" },
+      { status: 500 },
     );
   }
 });
