@@ -60,6 +60,15 @@ export interface VoterMember {
   joinedAt: string;
 }
 
+export interface CachedElectionVoter {
+  user_id: string;
+  username: string;
+  user_email: string;
+  status: "pending" | "approved" | "rejected";
+  joined_at: string;
+  updated_at: string;
+}
+
 export interface ElectionDetailMeta {
   id: string;
   code: string;

@@ -1,5 +1,6 @@
 export type {
   CachedElectionDetails,
+  CachedElectionVoter,
   CachedUserElection,
   CachedUserElectionRoleAndStatus,
   ElectionStatus,
@@ -20,3 +21,4 @@ export * from "./positions/positions-client";
 export * from "./results/results-panel";
 export * from "./candidates/add-candidate-modal";
 export * from "./voters/voter-approvals-panel";
+export * from "./voters/voters-client";
