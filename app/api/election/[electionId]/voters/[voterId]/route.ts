@@ -7,7 +7,14 @@ import { NextResponse } from "next/server";
 
 export const PATCH = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
-    return NextResponse.json({ error: "Unauthorized Access" }, { status: 401 });
+    return NextResponse.json(
+      {
+        error: "Unauthorized Access",
+      },
+      {
+        status: 401,
+      },
+    );
   }
 
   const adminUserId = req.auth.user.id?.trim() ?? "";
@@ -23,7 +30,14 @@ export const PATCH = auth(async (req, { params }) => {
     !UUID_REGEX.test(electionId) ||
     !UUID_REGEX.test(voterId)
   ) {
-    return NextResponse.json({ error: "Invalid parameters" }, { status: 400 });
+    return NextResponse.json(
+      {
+        error: "Invalid parameters",
+      },
+      {
+        status: 400,
+      },
+    );
   }
 
   const body = await req.json().catch(() => ({}));
@@ -31,8 +45,12 @@ export const PATCH = auth(async (req, { params }) => {
 
   if (status !== "approved" && status !== "rejected") {
     return NextResponse.json(
-      { error: "Invalid status. Must be 'approved' or 'rejected'." },
-      { status: 400 },
+      {
+        error: "Invalid status. Must be 'approved' or 'rejected'.",
+      },
+      {
+        status: 400,
+      },
     );
   }
 
@@ -44,15 +62,23 @@ export const PATCH = auth(async (req, { params }) => {
 
     if (existingUser.rowCount === 0) {
       return NextResponse.json(
-        { error: "Unauthorized Access" },
-        { status: 401 },
+        {
+          error: "Unauthorized Access",
+        },
+        {
+          status: 401,
+        },
       );
     }
 
     if (!existingUser.rows[0].is_verified) {
       return NextResponse.json(
-        { error: "Email not verified" },
-        { status: 403 },
+        {
+          error: "Email not verified",
+        },
+        {
+          status: 403,
+        },
       );
     }
 
@@ -63,15 +89,23 @@ export const PATCH = auth(async (req, { params }) => {
 
     if (electionResult.rowCount === 0) {
       return NextResponse.json(
-        { error: "You are not authorized to manage voters for this election" },
-        { status: 403 },
+        {
+          error: "You are not authorized to manage voters for this election",
+        },
+        {
+          status: 403,
+        },
       );
     }
 
     if (new Date() > new Date(electionResult.rows[0].end_time)) {
       return NextResponse.json(
-        { error: "Cannot update voter status after the election has ended" },
-        { status: 400 },
+        {
+          error: "Cannot update voter status after the election has ended",
+        },
+        {
+          status: 400,
+        },
       );
     }
 
@@ -82,8 +116,12 @@ export const PATCH = auth(async (req, { params }) => {
 
     if (rowCount === 0) {
       return NextResponse.json(
-        { error: "Voter not found in this election" },
-        { status: 404 },
+        {
+          error: "Voter not found in this election",
+        },
+        {
+          status: 404,
+        },
       );
     }
 
@@ -99,13 +137,19 @@ export const PATCH = auth(async (req, { params }) => {
         message: `Voter ${status} successfully`,
         status: updatedRows[0].status,
       },
-      { status: 200 },
+      {
+        status: 200,
+      },
     );
   } catch (err) {
     console.error(err);
     return NextResponse.json(
-      { error: "Unable to update voter status" },
-      { status: 500 },
+      {
+        error: "Unable to update voter status",
+      },
+      {
+        status: 500,
+      },
     );
   }
 });
