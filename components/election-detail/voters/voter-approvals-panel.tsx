@@ -130,7 +130,7 @@ export function VoterApprovalsPanel({
           {filtered.map((voter) => (
             <div
               key={voter.id}
-              className="bg-card border border-border hover:border-brand/50 transition-colors flex flex-col justify-between"
+              className="bg-card border border-border flex flex-col justify-between"
             >
               <div className="p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
