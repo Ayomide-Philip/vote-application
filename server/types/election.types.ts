@@ -62,6 +62,7 @@ export interface VoterMember {
 
 export interface CachedElectionVoter {
   user_id: string;
+  voter_id: string;
   username: string;
   user_email: string;
   status: "pending" | "approved" | "rejected";
