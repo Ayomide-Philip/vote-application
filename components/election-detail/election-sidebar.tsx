@@ -1,13 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ArrowLeft01Icon,
-  Cancel01Icon,
-  Copy01Icon,
-} from "hugeicons-react";
+import { ArrowLeft01Icon, Cancel01Icon } from "hugeicons-react";
 import { useElectionRole } from "./election-context";
 import { getElectionNavItems } from "./electionNavbar";
 
@@ -28,18 +23,8 @@ export function ElectionSidebar({
 }: ElectionSidebarProps) {
   const pathname = usePathname();
   const { role } = useElectionRole();
-  const [copied, setCopied] = useState(false);
-
-  const displayCode =
-    electionId.length <= 25 ? electionId.toUpperCase() : "ELECTION";
 
   const navItems = getElectionNavItems(electionId, role);
-
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(displayCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <>
@@ -110,55 +95,6 @@ export function ElectionSidebar({
             )}
           </div>
 
-          {/* Election Context Pill */}
-          {isCollapsed ? (
-            <div className="py-3 border-b border-border/70 flex justify-center">
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="w-10 h-10 flex items-center justify-center bg-muted/30 hover:bg-muted border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer relative"
-                title={`Copy ${displayCode}`}
-                aria-label="Copy election code"
-              >
-                <Copy01Icon size={15} />
-                {copied && (
-                  <span className="absolute left-full ml-2 px-2 py-0.5 bg-foreground text-background font-sans text-[10px] font-bold whitespace-nowrap z-50">
-                    Copied
-                  </span>
-                )}
-              </button>
-            </div>
-          ) : (
-            <div className="px-4 py-3.5 border-b border-border/70 bg-muted/15 space-y-2 text-left">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-muted-foreground">
-                  Election Code
-                </span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-sans font-medium text-status-confirmed">
-                  <span className="w-1.5 h-1.5 rounded-full bg-status-confirmed animate-pulse" />
-                  <span>Active</span>
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 bg-background/80 hover:bg-muted border border-border text-[11px] font-mono text-foreground transition-colors cursor-pointer relative"
-                title="Copy election code"
-              >
-                <span className="truncate">{displayCode}</span>
-                <Copy01Icon
-                  size={12}
-                  className="text-muted-foreground shrink-0"
-                />
-                {copied && (
-                  <span className="absolute -top-7 right-0 px-2 py-0.5 bg-foreground text-background font-sans text-[10px] font-bold">
-                    Copied
-                  </span>
-                )}
-              </button>
-            </div>
-          )}
-
           {/* Route Navigation */}
           <div className="p-3 space-y-2 overflow-y-auto">
             {!isCollapsed && (
@@ -213,7 +149,6 @@ export function ElectionSidebar({
 
         {/* Footer: Back to Dashboard */}
         <div className="p-3 border-t-2 border-border">
-
           <Link
             href="/dashboard"
             onClick={onClose}

@@ -51,6 +51,7 @@ export function getElectionNavItems(
       label: "Voters",
       href: `${basePath}/voters`,
       icon: UserGroupIcon,
+      adminOnly: true,
     },
     {
       label: "Results",

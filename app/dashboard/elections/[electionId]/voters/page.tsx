@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ElectionNotFound, VotersClient } from "@/components/election-detail";
 import { getCachedVoters } from "@/server/cache/voters";
+import { getCachedUserElectionRoleAndStatus } from "@/server/cache/election";
 
 export const instant = false;
 
@@ -18,6 +19,13 @@ async function VotersContent({ params }: VotersPageProps) {
 
   const decodedId = decodeURIComponent(electionId).trim();
   const voters = await getCachedVoters(decodedId, session.user.id);
+  const roleandstatus = await getCachedUserElectionRoleAndStatus(
+    decodedId,
+    session.user.id,
+  );
+
+  if (roleandstatus?.role !== "admin")
+    return redirect(`/dashboard/elections/${decodedId}`);
 
   if (voters === null) {
     return <ElectionNotFound />;
