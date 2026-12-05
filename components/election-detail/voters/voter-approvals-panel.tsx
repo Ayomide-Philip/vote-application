@@ -12,7 +12,7 @@ import type { VoterMember } from "@/server/types/election.types";
 interface VoterApprovalsPanelProps {
   voters: VoterMember[];
   onUpdateStatus: (voterId: string, status: "approved" | "rejected") => void;
-  updatingId?: string | null;
+  updatingAction?: { id: string; status: "approved" | "rejected" } | null;
   readOnly?: boolean;
 }
 
@@ -40,7 +40,7 @@ function formatJoinedDate(value: string) {
 export function VoterApprovalsPanel({
   voters,
   onUpdateStatus,
-  updatingId = null,
+  updatingAction = null,
   readOnly = false,
 }: VoterApprovalsPanelProps) {
   const [filter, setFilter] = useState<VoterFilter>("all");
@@ -176,12 +176,22 @@ export function VoterApprovalsPanel({
                     <button
                       type="button"
                       onClick={() => onUpdateStatus(voter.id, "approved")}
-                      disabled={updatingId === voter.id}
+                      disabled={updatingAction?.id === voter.id}
                       className="py-2.5 px-3 text-[11px] font-heading font-bold uppercase tracking-wider text-status-confirmed hover:bg-status-confirmed/10 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                       aria-label={`Approve ${voter.name}`}
                     >
-                      <CheckmarkCircle02Icon size={14} />
-                      <span>Approve</span>
+                      {updatingAction?.id === voter.id &&
+                      updatingAction.status === "approved" ? (
+                        <>
+                          <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          <span>Approving...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckmarkCircle02Icon size={14} />
+                          <span>Approve</span>
+                        </>
+                      )}
                     </button>
                   )}
 
@@ -189,12 +199,22 @@ export function VoterApprovalsPanel({
                     <button
                       type="button"
                       onClick={() => onUpdateStatus(voter.id, "rejected")}
-                      disabled={updatingId === voter.id}
+                      disabled={updatingAction?.id === voter.id}
                       className="py-2.5 px-3 text-[11px] font-heading font-bold uppercase tracking-wider text-status-rejected hover:bg-status-rejected/10 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                       aria-label={`Reject ${voter.name}`}
                     >
-                      <Cancel01Icon size={14} />
-                      <span>Reject</span>
+                      {updatingAction?.id === voter.id &&
+                      updatingAction.status === "rejected" ? (
+                        <>
+                          <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          <span>Rejecting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Cancel01Icon size={14} />
+                          <span>Reject</span>
+                        </>
+                      )}
                     </button>
                   )}
                 </div>

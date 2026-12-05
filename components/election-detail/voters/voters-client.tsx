@@ -32,7 +32,10 @@ export function VotersClient({ electionId, initialVoters }: VotersClientProps) {
   const [voters, setVoters] = useState<VoterMember[]>(() =>
     mapToVoterMembers(initialVoters),
   );
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [updatingAction, setUpdatingAction] = useState<{
+    id: string;
+    status: "approved" | "rejected";
+  } | null>(null);
 
   const pendingCount = voters.filter((v) => v.status === "pending").length;
 
@@ -40,8 +43,8 @@ export function VotersClient({ electionId, initialVoters }: VotersClientProps) {
     voterId: string,
     status: "approved" | "rejected",
   ) => {
-    if (updatingId) return;
-    setUpdatingId(voterId);
+    if (updatingAction) return;
+    setUpdatingAction({ id: voterId, status });
 
     try {
       const res = await fetch(
@@ -67,7 +70,7 @@ export function VotersClient({ electionId, initialVoters }: VotersClientProps) {
     } catch {
       gooeyToast.error("Network error while updating voter status.");
     } finally {
-      setUpdatingId(null);
+      setUpdatingAction(null);
     }
   };
 
@@ -99,7 +102,7 @@ export function VotersClient({ electionId, initialVoters }: VotersClientProps) {
 
       <VoterApprovalsPanel
         voters={voters}
-        updatingId={updatingId}
+        updatingAction={updatingAction}
         readOnly={!isAdmin}
         onUpdateStatus={handleUpdateStatus}
       />
