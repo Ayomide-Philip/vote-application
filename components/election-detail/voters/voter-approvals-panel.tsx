@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Cancel01Icon, CheckmarkCircle02Icon } from "hugeicons-react";
+import {
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Search01Icon,
+  UserGroupIcon,
+} from "hugeicons-react";
 import type { VoterMember } from "@/server/types/election.types";
 
 interface VoterApprovalsPanelProps {
@@ -12,107 +17,185 @@ interface VoterApprovalsPanelProps {
 
 type VoterFilter = "all" | "pending" | "approved" | "rejected";
 
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+function formatJoinedDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
+
 export function VoterApprovalsPanel({
   voters,
   onUpdateStatus,
   readOnly = false,
 }: VoterApprovalsPanelProps) {
   const [filter, setFilter] = useState<VoterFilter>("all");
+  const [search, setSearch] = useState("");
 
-  const filtered = voters.filter(
-    (v) => filter === "all" || v.status === filter,
-  );
+  const counts: Record<VoterFilter, number> = {
+    all: voters.length,
+    pending: voters.filter((v) => v.status === "pending").length,
+    approved: voters.filter((v) => v.status === "approved").length,
+    rejected: voters.filter((v) => v.status === "rejected").length,
+  };
+
+  const query = search.trim().toLowerCase();
+  const filtered = voters.filter((v) => {
+    const matchesFilter = filter === "all" || v.status === filter;
+    const matchesSearch =
+      !query ||
+      v.name.toLowerCase().includes(query) ||
+      v.email.toLowerCase().includes(query);
+    return matchesFilter && matchesSearch;
+  });
+
+  if (voters.length === 0) {
+    return (
+      <div className="border border-border bg-card p-10 text-center space-y-2">
+        <div className="w-10 h-10 border border-border bg-muted/40 text-muted-foreground flex items-center justify-center mx-auto">
+          <UserGroupIcon size={18} />
+        </div>
+        <p className="text-sm font-heading font-medium text-foreground">
+          No voters have joined yet
+        </p>
+        <p className="text-xs font-sans text-muted-foreground">
+          Participants will appear here once they join using the election code.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 text-left">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-mono text-muted-foreground">
-          {voters.filter((v) => v.status === "pending").length} pending approval
-        </span>
+      {/* Search + Filter Controls */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="text-input h-10 px-3 w-full md:max-w-xs flex items-center gap-2.5 focus-within:border-brand">
+          <Search01Icon
+            size={15}
+            className="text-muted-foreground shrink-0 pointer-events-none"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name or email..."
+            className="bg-transparent border-0 outline-none text-xs font-sans text-foreground placeholder:text-muted-foreground flex-1 min-w-0"
+          />
+        </div>
 
-        <div className="flex flex-wrap items-center gap-1 border border-border bg-muted/40 p-1 text-xs font-sans">
+        <div className="flex flex-wrap items-center gap-1 border border-border bg-muted/40 p-1 text-xs font-sans w-full md:w-auto">
           {(["all", "pending", "approved", "rejected"] as VoterFilter[]).map(
             (tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`px-2.5 py-1 capitalize transition-colors cursor-pointer ${
+                className={`flex-1 md:flex-initial px-3 py-1.5 capitalize transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                   filter === tab
                     ? "bg-card text-foreground font-semibold shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {tab}
+                <span>{tab}</span>
+                <span className="text-[11px] text-muted-foreground tabular-nums">
+                  ({counts[tab]})
+                </span>
               </button>
             ),
           )}
         </div>
       </div>
 
-      <div className="border border-border bg-card">
-        {filtered.length === 0 ? (
-          <div className="p-8 text-center text-xs font-sans text-muted-foreground">
-            No voters match this filter.
-          </div>
-        ) : (
-          <div className="divide-y divide-border/60">
-            {filtered.map((voter) => (
-              <div
-                key={voter.id}
-                className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-sans"
-              >
-                <div className="min-w-0 space-y-0.5">
-                  <p className="font-medium text-foreground truncate">
-                    {voter.name}
-                  </p>
-                  <p className="text-[11px] font-mono text-muted-foreground truncate">
-                    {voter.email}
-                  </p>
-                </div>
+      {/* Voters Card Grid */}
+      {filtered.length === 0 ? (
+        <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
+          No voters match your current filter.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((voter) => (
+            <div
+              key={voter.id}
+              className="bg-card border border-border hover:border-brand/50 transition-colors flex flex-col justify-between"
+            >
+              <div className="p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="w-9 h-9 border border-border bg-muted/40 flex items-center justify-center font-heading font-bold text-xs text-brand shrink-0">
+                    {getInitials(voter.name)}
+                  </div>
 
-                <div className="flex items-center gap-2 shrink-0">
                   <span
-                    className={`px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider border ${
+                    className={`px-2.5 py-0.5 text-[10px] font-sans font-semibold uppercase tracking-wider border ${
                       voter.status === "approved"
                         ? "bg-status-confirmed/10 text-status-confirmed border-status-confirmed/30"
                         : voter.status === "pending"
-                          ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                          ? "bg-brand/10 text-brand border-brand/30"
                           : "bg-status-rejected/10 text-status-rejected border-status-rejected/30"
                     }`}
                   >
                     {voter.status}
                   </span>
+                </div>
 
-                  {!readOnly && voter.status !== "approved" && (
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(voter.id, "approved")}
-                      className="p-1.5 border border-border bg-muted/40 hover:border-status-confirmed hover:text-status-confirmed text-muted-foreground transition-colors cursor-pointer"
-                      title="Approve voter"
-                      aria-label={`Approve ${voter.name}`}
-                    >
-                      <CheckmarkCircle02Icon size={14} />
-                    </button>
-                  )}
-
-                  {!readOnly && voter.status !== "rejected" && (
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(voter.id, "rejected")}
-                      className="p-1.5 border border-border bg-muted/40 hover:border-status-rejected hover:text-status-rejected text-muted-foreground transition-colors cursor-pointer"
-                      title="Reject voter"
-                      aria-label={`Reject ${voter.name}`}
-                    >
-                      <Cancel01Icon size={14} />
-                    </button>
-                  )}
+                <div className="space-y-1 min-w-0">
+                  <h2 className="font-heading font-semibold text-base text-foreground truncate">
+                    {voter.name}
+                  </h2>
+                  <p className="text-xs font-sans text-muted-foreground truncate">
+                    {voter.email}
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+
+              <div className="px-5 py-3 border-t border-border/60 bg-muted/10 flex items-center justify-between gap-2 text-xs font-sans">
+                <span className="text-[11px] text-muted-foreground truncate">
+                  Joined {formatJoinedDate(voter.joinedAt)}
+                </span>
+
+                {!readOnly && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {voter.status !== "approved" && (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateStatus(voter.id, "approved")}
+                        className="p-1.5 border border-border bg-card hover:border-status-confirmed hover:text-status-confirmed text-muted-foreground transition-colors cursor-pointer"
+                        title="Approve voter"
+                        aria-label={`Approve ${voter.name}`}
+                      >
+                        <CheckmarkCircle02Icon size={14} />
+                      </button>
+                    )}
+
+                    {voter.status !== "rejected" && (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateStatus(voter.id, "rejected")}
+                        className="p-1.5 border border-border bg-card hover:border-status-rejected hover:text-status-rejected text-muted-foreground transition-colors cursor-pointer"
+                        title="Reject voter"
+                        aria-label={`Reject ${voter.name}`}
+                      >
+                        <Cancel01Icon size={14} />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

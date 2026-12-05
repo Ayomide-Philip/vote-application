@@ -1,63 +1,39 @@
-"use client";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { ElectionNotFound, VotersClient } from "@/components/election-detail";
+import { getCachedVoters } from "@/server/cache/voters";
 
-import { useState } from "react";
-import { gooeyToast } from "goey-toast";
-import {
-  VoterApprovalsPanel,
-  VoterMember,
-  useElectionRole,
-} from "@/components/election-detail";
+export const instant = false;
 
-const INITIAL_VOTERS: VoterMember[] = [
-  {
-    id: "v-1",
-    name: "Adebayo Areo",
-    email: "a.areo.csc2021104@oauife.edu.ng",
-    status: "pending",
-    joinedAt: "2 mins ago",
-  },
-  {
-    id: "v-2",
-    name: "Ifeoma Okafor",
-    email: "i.okafor.csc2021042@oauife.edu.ng",
-    status: "approved",
-    joinedAt: "1 hr ago",
-  },
-];
+interface VotersPageProps {
+  params: Promise<{
+    electionId: string;
+  }>;
+}
 
-export default function ElectionVotersPage() {
-  const { role } = useElectionRole();
-  const isAdmin = role === "admin";
-  const [voters, setVoters] = useState<VoterMember[]>(INITIAL_VOTERS);
+async function VotersContent({ params }: VotersPageProps) {
+  const [{ electionId }, session] = await Promise.all([params, auth()]);
+  if (!session?.user?.id) redirect("/login");
 
-  const handleUpdateStatus = (
-    voterId: string,
-    status: "approved" | "rejected",
-  ) => {
-    setVoters((prev) =>
-      prev.map((v) => (v.id === voterId ? { ...v, status } : v)),
-    );
-    gooeyToast.success(`Voter ${status}.`);
-  };
+  const decodedId = decodeURIComponent(electionId).trim();
+  const voters = await getCachedVoters(decodedId, session.user.id);
 
+  if (voters === null) {
+    return <ElectionNotFound />;
+  }
+
+  return <VotersClient initialVoters={voters} />;
+}
+
+export default function ElectionVotersPage({ params }: VotersPageProps) {
   return (
-    <div className="space-y-6 text-left">
-      <div className="pb-4 border-b-2 border-border">
-        <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
-          Voters
-        </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1">
-          {isAdmin
-            ? "Manage joined voters and approval requests."
-            : "Participants who have joined this election."}
-        </p>
-      </div>
-
-      <VoterApprovalsPanel
-        voters={voters}
-        readOnly={!isAdmin}
-        onUpdateStatus={handleUpdateStatus}
-      />
-    </div>
+    <Suspense
+      fallback={
+        <div className="h-48 bg-card border border-border/60 animate-pulse" />
+      }
+    >
+      <VotersContent params={params} />
+    </Suspense>
   );
 }
