@@ -122,8 +122,30 @@ export function VoterApprovalsPanel({
 
       {/* Voters Card Grid */}
       {filtered.length === 0 ? (
-        <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
-          No voters match your current filter.
+        <div className="border border-border bg-card min-h-64 p-10 flex flex-col items-center justify-center text-center space-y-3">
+          <div className="w-10 h-10 border border-border bg-muted/40 text-muted-foreground flex items-center justify-center">
+            <Search01Icon size={18} />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-heading font-medium text-foreground">
+              No matching voters
+            </p>
+            <p className="text-xs font-sans text-muted-foreground max-w-xs">
+              No voters match your current search or status filter.
+            </p>
+          </div>
+          {(filter !== "all" || search.trim() !== "") && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilter("all");
+                setSearch("");
+              }}
+              className="btn btn-secondary h-9 px-4 text-xs cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
