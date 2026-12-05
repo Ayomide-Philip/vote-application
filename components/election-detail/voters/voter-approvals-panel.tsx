@@ -158,44 +158,51 @@ export function VoterApprovalsPanel({
                   <p className="text-xs font-sans text-muted-foreground truncate">
                     {voter.email}
                   </p>
+                  <p className="text-[11px] font-sans text-muted-foreground/80 pt-1">
+                    Joined {formatJoinedDate(voter.joinedAt)}
+                  </p>
                 </div>
               </div>
 
-              <div className="px-5 py-3 border-t border-border/60 bg-muted/10 flex items-center justify-between gap-2 text-xs font-sans">
-                <span className="text-[11px] text-muted-foreground truncate">
+              {!readOnly ? (
+                <div
+                  className={`border-t border-border/60 bg-muted/10 grid ${
+                    voter.status === "pending"
+                      ? "grid-cols-2 divide-x divide-border/60"
+                      : "grid-cols-1"
+                  }`}
+                >
+                  {voter.status !== "approved" && (
+                    <button
+                      type="button"
+                      onClick={() => onUpdateStatus(voter.id, "approved")}
+                      disabled={updatingId === voter.id}
+                      className="py-2.5 px-3 text-[11px] font-heading font-bold uppercase tracking-wider text-status-confirmed hover:bg-status-confirmed/10 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      aria-label={`Approve ${voter.name}`}
+                    >
+                      <CheckmarkCircle02Icon size={14} />
+                      <span>Approve</span>
+                    </button>
+                  )}
+
+                  {voter.status !== "rejected" && (
+                    <button
+                      type="button"
+                      onClick={() => onUpdateStatus(voter.id, "rejected")}
+                      disabled={updatingId === voter.id}
+                      className="py-2.5 px-3 text-[11px] font-heading font-bold uppercase tracking-wider text-status-rejected hover:bg-status-rejected/10 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      aria-label={`Reject ${voter.name}`}
+                    >
+                      <Cancel01Icon size={14} />
+                      <span>Reject</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="px-5 py-3 border-t border-border/60 bg-muted/10 text-[11px] font-sans text-muted-foreground">
                   Joined {formatJoinedDate(voter.joinedAt)}
-                </span>
-
-                {!readOnly && (
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {voter.status !== "approved" && (
-                      <button
-                        type="button"
-                        onClick={() => onUpdateStatus(voter.id, "approved")}
-                        disabled={updatingId === voter.id}
-                        className="p-1.5 border border-border bg-card hover:border-status-confirmed hover:text-status-confirmed text-muted-foreground transition-colors cursor-pointer disabled:opacity-50"
-                        title="Approve voter"
-                        aria-label={`Approve ${voter.name}`}
-                      >
-                        <CheckmarkCircle02Icon size={14} />
-                      </button>
-                    )}
-
-                    {voter.status !== "rejected" && (
-                      <button
-                        type="button"
-                        onClick={() => onUpdateStatus(voter.id, "rejected")}
-                        disabled={updatingId === voter.id}
-                        className="p-1.5 border border-border bg-card hover:border-status-rejected hover:text-status-rejected text-muted-foreground transition-colors cursor-pointer disabled:opacity-50"
-                        title="Reject voter"
-                        aria-label={`Reject ${voter.name}`}
-                      >
-                        <Cancel01Icon size={14} />
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
