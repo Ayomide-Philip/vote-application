@@ -31,7 +31,7 @@ async function VotersContent({ params }: VotersPageProps) {
     return <ElectionNotFound />;
   }
 
-  return <VotersClient initialVoters={voters} />;
+  return <VotersClient electionId={decodedId} initialVoters={voters} />;
 }
 
 export default function ElectionVotersPage({ params }: VotersPageProps) {

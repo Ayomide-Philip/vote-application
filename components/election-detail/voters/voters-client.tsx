@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
 import type {
   CachedElectionVoter,
@@ -10,12 +11,13 @@ import { useElectionRole } from "../election-context";
 import { VoterApprovalsPanel } from "./voter-approvals-panel";
 
 interface VotersClientProps {
+  electionId: string;
   initialVoters: CachedElectionVoter[];
 }
 
 function mapToVoterMembers(rows: CachedElectionVoter[]): VoterMember[] {
   return rows.map((row) => ({
-    id: row.user_id,
+    id: row.voter_id,
     name: row.username,
     email: row.user_email,
     status: row.status,
@@ -23,23 +25,50 @@ function mapToVoterMembers(rows: CachedElectionVoter[]): VoterMember[] {
   }));
 }
 
-export function VotersClient({ initialVoters }: VotersClientProps) {
+export function VotersClient({ electionId, initialVoters }: VotersClientProps) {
+  const router = useRouter();
   const { role } = useElectionRole();
   const isAdmin = role === "admin";
   const [voters, setVoters] = useState<VoterMember[]>(() =>
     mapToVoterMembers(initialVoters),
   );
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const pendingCount = voters.filter((v) => v.status === "pending").length;
 
-  const handleUpdateStatus = (
+  const handleUpdateStatus = async (
     voterId: string,
     status: "approved" | "rejected",
   ) => {
-    setVoters((prev) =>
-      prev.map((v) => (v.id === voterId ? { ...v, status } : v)),
-    );
-    gooeyToast.success(`Voter ${status}.`);
+    if (updatingId) return;
+    setUpdatingId(voterId);
+
+    try {
+      const res = await fetch(
+        `/api/election/${encodeURIComponent(electionId)}/voters/${encodeURIComponent(voterId)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        },
+      );
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        gooeyToast.error(json.error || "Unable to update voter status.");
+        return;
+      }
+
+      setVoters((prev) =>
+        prev.map((v) => (v.id === voterId ? { ...v, status } : v)),
+      );
+      gooeyToast.success(json.message || `Voter ${status}.`);
+      router.refresh();
+    } catch {
+      gooeyToast.error("Network error while updating voter status.");
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   return (
@@ -70,6 +99,7 @@ export function VotersClient({ initialVoters }: VotersClientProps) {
 
       <VoterApprovalsPanel
         voters={voters}
+        updatingId={updatingId}
         readOnly={!isAdmin}
         onUpdateStatus={handleUpdateStatus}
       />

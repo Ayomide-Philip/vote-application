@@ -12,6 +12,7 @@ import type { VoterMember } from "@/server/types/election.types";
 interface VoterApprovalsPanelProps {
   voters: VoterMember[];
   onUpdateStatus: (voterId: string, status: "approved" | "rejected") => void;
+  updatingId?: string | null;
   readOnly?: boolean;
 }
 
@@ -39,6 +40,7 @@ function formatJoinedDate(value: string) {
 export function VoterApprovalsPanel({
   voters,
   onUpdateStatus,
+  updatingId = null,
   readOnly = false,
 }: VoterApprovalsPanelProps) {
   const [filter, setFilter] = useState<VoterFilter>("all");
@@ -170,7 +172,8 @@ export function VoterApprovalsPanel({
                       <button
                         type="button"
                         onClick={() => onUpdateStatus(voter.id, "approved")}
-                        className="p-1.5 border border-border bg-card hover:border-status-confirmed hover:text-status-confirmed text-muted-foreground transition-colors cursor-pointer"
+                        disabled={updatingId === voter.id}
+                        className="p-1.5 border border-border bg-card hover:border-status-confirmed hover:text-status-confirmed text-muted-foreground transition-colors cursor-pointer disabled:opacity-50"
                         title="Approve voter"
                         aria-label={`Approve ${voter.name}`}
                       >
@@ -182,7 +185,8 @@ export function VoterApprovalsPanel({
                       <button
                         type="button"
                         onClick={() => onUpdateStatus(voter.id, "rejected")}
-                        className="p-1.5 border border-border bg-card hover:border-status-rejected hover:text-status-rejected text-muted-foreground transition-colors cursor-pointer"
+                        disabled={updatingId === voter.id}
+                        className="p-1.5 border border-border bg-card hover:border-status-rejected hover:text-status-rejected text-muted-foreground transition-colors cursor-pointer disabled:opacity-50"
                         title="Reject voter"
                         aria-label={`Reject ${voter.name}`}
                       >
