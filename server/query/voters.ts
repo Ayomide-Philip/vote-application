@@ -1,5 +1,6 @@
 export const GET_VOTERS_IN_ELECTIONS = `select
     u.id as user_id,
+	v.id as voter_id,
 	u.fullname as username,
 	u.email as user_email,
 	v.status,
