@@ -4,11 +4,17 @@ import { useState } from "react";
 import { gooeyToast } from "goey-toast";
 import { Add01Icon, Cancel01Icon } from "hugeicons-react";
 
+export type PositionMode = "single" | "multiple";
+
 interface AddPositionModalProps {
   isOpen: boolean;
   onClose: () => void;
   existingTitles: string[];
-  onAdd: (position: { title: string; description: string }) => Promise<boolean>;
+  onAdd: (position: {
+    title: string;
+    description: string;
+    mode: PositionMode;
+  }) => Promise<boolean>;
 }
 
 export function AddPositionModal({
@@ -19,6 +25,7 @@ export function AddPositionModal({
 }: AddPositionModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [mode, setMode] = useState<PositionMode>("single");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
@@ -54,10 +61,12 @@ export function AddPositionModal({
       const ok = await onAdd({
         title: cleanTitle,
         description: cleanDescription,
+        mode,
       });
       if (ok) {
         setTitle("");
         setDescription("");
+        setMode("single");
         onClose();
       }
     } finally {
@@ -113,6 +122,38 @@ export function AddPositionModal({
               disabled={isSubmitting}
               required
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-sans font-medium text-foreground block">
+              Voting Mode
+            </label>
+            <div className="grid grid-cols-2 border border-border bg-muted/40 p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => setMode("single")}
+                disabled={isSubmitting}
+                className={`py-2 text-xs font-sans transition-colors cursor-pointer ${
+                  mode === "single"
+                    ? "bg-card text-foreground font-semibold border border-border shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Single Choice
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("multiple")}
+                disabled={isSubmitting}
+                className={`py-2 text-xs font-sans transition-colors cursor-pointer ${
+                  mode === "multiple"
+                    ? "bg-card text-foreground font-semibold border border-border shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Multiple Choice
+              </button>
+            </div>
           </div>
 
           <div className="space-y-1.5">

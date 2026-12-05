@@ -48,6 +48,7 @@ export function PositionsClient({
   const handleAddPosition = async (data: {
     title: string;
     description: string;
+    mode: "single" | "multiple";
   }): Promise<boolean> => {
     try {
       const res = await fetch(

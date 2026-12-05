@@ -6,6 +6,7 @@ create table positions (
     title varchar(100) not null,
     description varchar(255) not null default '',
     display_order integer not null default 0,
+    mode varchar(20) not null default 'single' check (mode in ('single', 'multiple')),
     created_at timestamp
     with
         time zone default now (),

@@ -40,9 +40,9 @@ export const POST = auth(async (req, { params }) => {
     );
   }
 
-  const { title, description } = await req.json().catch(() => ({}));
+  const { title, description, mode } = await req.json().catch(() => ({}));
 
-  if (!title?.trim() || !description?.trim()) {
+  if (!title?.trim() || !description?.trim() || !mode?.trim()) {
     return NextResponse.json(
       {
         error: "Missing required fields",
@@ -74,6 +74,17 @@ export const POST = auth(async (req, { params }) => {
     return NextResponse.json(
       {
         error: "Description must be between 0 and 255 characters",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
+  if (mode?.trim() && !["single", "multiple"].includes(mode?.trim())) {
+    return NextResponse.json(
+      {
+        error: "Invalid mode. Must be either 'single' or 'multiple'",
       },
       {
         status: 400,
@@ -186,6 +197,7 @@ export const POST = auth(async (req, { params }) => {
       title?.trim(),
       description?.trim(),
       nextOrder,
+      mode?.trim(),
     ]);
 
     revalidateTag(`election-positions-${electionId?.trim()}`, {

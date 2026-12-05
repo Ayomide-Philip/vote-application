@@ -49,6 +49,7 @@ export interface PositionItem {
   title: string;
   description: string;
   display_order: number;
+  mode?: "single" | "multiple";
 }
 
 export interface VoterMember {
