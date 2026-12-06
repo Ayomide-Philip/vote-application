@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { getCachedElectionCandidates } from "@/server/cache/candidates";
 import pool from "@/server/config/db";
 import { UUID_REGEX } from "@/server/lib/validation";
 import { revalidateTag } from "next/cache";
@@ -6,7 +7,10 @@ import { NextResponse } from "next/server";
 
 export const POST = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
-    return NextResponse.json({ error: "Unauthorized Access" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized Access" },
+      { status: 401 },
+    );
   }
 
   const adminUserId = req.auth.user.id?.trim() ?? "";
@@ -31,7 +35,10 @@ export const POST = auth(async (req, { params }) => {
     !UUID_REGEX.test(positionId) ||
     !UUID_REGEX.test(adminUserId)
   ) {
-    return NextResponse.json({ error: "Invalid Parameters" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid Parameters" },
+      { status: 400 },
+    );
   }
 
   if (!email || !department || !manifesto) {
@@ -169,6 +176,50 @@ export const POST = auth(async (req, { params }) => {
     console.error(err);
     return NextResponse.json(
       { error: "Cannot Add Candidate" },
+      { status: 500 },
+    );
+  }
+});
+
+export const GET = auth(async (req, { params }) => {
+  if (!req.auth || !req.auth.user) {
+    return NextResponse.json(
+      { error: "Unauthorized Access" },
+      { status: 401 },
+    );
+  }
+
+  const userId = req.auth.user.id?.trim() ?? "";
+  const { electionId: rawElectionId } = await params;
+  const electionId = rawElectionId?.trim() ?? "";
+
+  if (
+    !electionId ||
+    !userId ||
+    !UUID_REGEX.test(electionId) ||
+    !UUID_REGEX.test(userId)
+  ) {
+    return NextResponse.json(
+      { error: "Invalid Parameters" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const candidates = await getCachedElectionCandidates(electionId, userId);
+
+    if (candidates === null) {
+      return NextResponse.json(
+        { error: "You are not authorized to view candidates" },
+        { status: 403 },
+      );
+    }
+
+    return NextResponse.json({ candidates }, { status: 200 });
+  } catch (err) {
+    console.error(err);
+    return NextResponse.json(
+      { error: "Unable to fetch candidates" },
       { status: 500 },
     );
   }

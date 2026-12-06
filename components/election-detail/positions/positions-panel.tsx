@@ -6,7 +6,6 @@ import type { PositionItem } from "@/server/types/election.types";
 
 interface PositionsPanelProps {
   positions: PositionItem[];
-  candidateCounts: Record<string, number>;
   onRemovePosition?: (positionId: string) => void;
   onReorderPositions?: (orderedIds: string[]) => void;
   deletingId?: string | null;
@@ -46,7 +45,6 @@ function GripDotsIcon() {
 
 export function PositionsPanel({
   positions,
-  candidateCounts,
   onRemovePosition,
   onReorderPositions,
   deletingId = null,
@@ -56,7 +54,8 @@ export function PositionsPanel({
   const [previewOrder, setPreviewOrder] = useState<string[] | null>(null);
 
   const sortedPositions = [...positions].sort(
-    (a, b) => a.display_order - b.display_order || a.title.localeCompare(b.title),
+    (a, b) =>
+      a.display_order - b.display_order || a.title.localeCompare(b.title),
   );
 
   const canDrag =
@@ -221,7 +220,6 @@ export function PositionsPanel({
         }`}
       >
         {displayedPositions.map((pos, index) => {
-          const count = candidateCounts[pos.title] || 0;
           const displayIndex = activeDragId ? index + 1 : pos.display_order;
           const orderLabel = String(displayIndex).padStart(2, "0");
           const isSlotActive = activeDragId === pos.id;
@@ -296,9 +294,9 @@ export function PositionsPanel({
                   <UserIcon size={13} className="text-brand shrink-0" />
                   <span>
                     <strong className="text-foreground font-semibold tabular-nums">
-                      {count}
+                      {pos.total_candidate}
                     </strong>{" "}
-                    {count === 1 ? "candidate" : "candidates"}
+                    {pos.total_candidate === 1 ? "candidate" : "candidates"}
                   </span>
                 </span>
                 {pos.mode && (
@@ -354,9 +352,9 @@ export function PositionsPanel({
               <UserIcon size={13} className="text-brand shrink-0" />
               <span>
                 <strong className="text-foreground font-semibold tabular-nums">
-                  {candidateCounts[draggedPosition.title] || 0}
+                  {draggedPosition.total_candidate || 0}
                 </strong>{" "}
-                {(candidateCounts[draggedPosition.title] || 0) === 1
+                {(draggedPosition.total_candidate || 0) === 1
                   ? "candidate"
                   : "candidates"}
               </span>

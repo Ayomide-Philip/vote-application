@@ -67,7 +67,10 @@ export function PositionsClient({
       }
 
       if (json.position) {
-        setPositions((prev) => [...prev, json.position as PositionItem]);
+        setPositions((prev) => [
+          ...prev,
+          { ...json.position, total_candidate: 0 },
+        ]);
       }
       gooeyToast.success(json.message || `Added "${data.title}" position.`);
       router.refresh();
@@ -184,7 +187,6 @@ export function PositionsClient({
 
       <PositionsPanel
         positions={positions}
-        candidateCounts={{}}
         deletingId={deletingId}
         readOnly={!canEdit}
         onRemovePosition={handleRemovePosition}
