@@ -5,8 +5,22 @@ export const CREATE_POSITION_QUERY = `
 `;
 
 export const GET_ALL_POSITIONS_QUERY = `
-  SELECT id, election_id, title, description, display_order, mode
-  FROM positions
-  WHERE election_id = $1
-  ORDER BY display_order ASC, title ASC
+  SELECT
+    p.id,
+    p.election_id,
+    p.title,
+    p.description,
+    p.display_order,
+    p.mode,
+	COUNT(c.id) as total_candidate
+FROM
+    positions as p
+	LEFT JOIN candidates as c ON p.id = c.position_id 
+WHERE
+    p.election_id = $1
+GROUP BY
+	p.id
+ORDER BY
+    display_order ASC,
+    title ASC
 `;

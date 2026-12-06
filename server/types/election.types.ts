@@ -64,6 +64,7 @@ export interface PositionItem {
   description: string;
   display_order: number;
   mode?: "single" | "multiple";
+  total_candidate: number;
 }
 
 export interface VoterMember {
