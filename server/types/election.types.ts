@@ -43,6 +43,20 @@ export interface CandidateItem {
   votes: number;
 }
 
+export interface CachedElectionCandidate {
+  id: string;
+  user_id: string;
+  election_id: string;
+  position_id: string;
+  position_title: string;
+  name: string;
+  email: string;
+  image_url: string | null;
+  department: string;
+  manifesto: string;
+  created_at: string;
+}
+
 export interface PositionItem {
   id: string;
   election_id: string;
