@@ -5,6 +5,8 @@ import { GET_ALL_CANDIDATE_FOR_ELECTIONS } from "../query/candidate";
 import { GET_USER_STATUS_AND_ROLE_QUERY } from "../query/election";
 import type { CachedElectionCandidate } from "../types/election.types";
 
+
+// candidate per election cache
 export const getCachedElectionCandidates = async (
   electionId: string,
   userId: string | null,
