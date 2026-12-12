@@ -37,4 +37,4 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Database updates
 
-For an existing database, run the SQL in `server/query/position-applications-migration.sql` before using position application settings. The `server/query/position.sql` file is a destructive schema setup script and should not be run as an existing-database migration.
+For an existing database, run `server/query/position-applications-migration.sql` and `server/query/candidate-status-migration.sql` before using position application or candidate approval features. The `server/query/position.sql` and `server/query/candidate.sql` files are destructive schema setup scripts and should not be run as existing-database migrations.

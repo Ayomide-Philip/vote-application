@@ -45,7 +45,10 @@ const VOTER_ELECTIONS_SELECT = `
     voters as v
     inner join elections as e on e.id = v.election_id
     inner join users as u on u.id = e.creator_id
-    left join candidates as c on c.election_id = e.id and c.user_id = v.user_id
+    left join candidates as c
+      on c.election_id = e.id
+      and c.user_id = v.user_id
+      and c.status = 'approved'
   where
     v.user_id = $1
 `;
@@ -74,7 +77,10 @@ from
     elections as e
     left join users as u on e.creator_id = u.id
     left join voters as v on v.election_id = e.id and v.user_id = $2
-    left join candidates as c on c.election_id = e.id and c.user_id = $2
+    left join candidates as c
+      on c.election_id = e.id
+      and c.user_id = $2
+      and c.status = 'approved'
 where
     e.id = $1
     and (
@@ -100,6 +106,7 @@ export const GET_VOTER_ELECTIONS_QUERY = `
 export const GET_CANDIDATE_ELECTIONS_QUERY = `
   ${VOTER_ELECTIONS_SELECT}
   and c.user_id is not null
+  and c.status = 'approved'
   order by
     v.joined_at desc;
 `;
@@ -128,6 +135,7 @@ export const GET_JOINED_ELECTIONS_QUERY = `
     inner join users as u on u.id = e.creator_id
   where
     c.user_id = $1
+    and c.status = 'approved'
     and not exists (
       select 1
       from voters as v
@@ -162,6 +170,7 @@ LEFT JOIN voters AS v
 LEFT JOIN candidates AS c
     ON e.id = c.election_id
     AND c.user_id = $1
+    AND c.status = 'approved'
 WHERE e.id = $2
   AND (
       e.creator_id = $1
@@ -203,7 +212,7 @@ UNION
 
 SELECT election_id
 FROM candidates
-WHERE user_id = $1 and election_id = $2;
+WHERE user_id = $1 and election_id = $2 and status = 'approved';
 `;
 
 export const GET_USER_IS_ADMIN_OF_ELECTION_QUERY = `select 1 from elections where id = $1 and creator_id = $2`;

@@ -56,7 +56,17 @@ export interface CachedElectionCandidate {
   image_url: string | null;
   department: string;
   manifesto: string;
+  status: CandidateStatus;
   created_at: string;
+}
+
+export type CandidateStatus = "pending" | "approved" | "rejected";
+
+export interface CandidateApplicationPosition {
+  id: string;
+  title: string;
+  application_start_time: string;
+  application_end_time: string;
 }
 
 export interface PositionItem {

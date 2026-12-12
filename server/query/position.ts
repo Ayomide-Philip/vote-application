@@ -33,7 +33,7 @@ export const GET_ALL_POSITIONS_QUERY = `
     p.allow_applications,
     p.application_start_time,
     p.application_end_time,
-	COUNT(c.id) as total_candidate
+	COUNT(c.id) FILTER (WHERE c.status = 'approved') as total_candidate
 FROM
     positions as p
 	LEFT JOIN candidates as c ON p.id = c.position_id 

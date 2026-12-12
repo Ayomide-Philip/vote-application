@@ -7,6 +7,7 @@ create table if not exists candidates (
     position_id uuid NOT NULL REFERENCES positions (id) ON DELETE CASCADE,
     department text NOT NULL DEFAULT '',
     manifesto text NOT NULL DEFAULT '',
+    status varchar(20) NOT NULL DEFAULT 'approved' CHECK (status IN ('pending', 'approved', 'rejected')),
     created_at TIMESTAMPTZ DEFAULT NOW (),
     updated_at TIMESTAMPTZ DEFAULT NOW ()
 );
