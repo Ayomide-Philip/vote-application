@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
-import { LockKeyIcon, UserAdd01Icon, UserIcon } from "hugeicons-react";
+import {
+  Delete02Icon,
+  LockKeyIcon,
+  UserAdd01Icon,
+  UserIcon,
+} from "hugeicons-react";
 import type {
   CachedElectionCandidate,
   CachedElectionVoter,
@@ -46,6 +51,7 @@ export function CandidatesClient({
     useState<CachedElectionCandidate[]>(initialCandidates);
   const [selectedPosition, setSelectedPosition] = useState("All");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -115,6 +121,32 @@ export function CandidatesClient({
     } catch {
       gooeyToast.error("Network error while adding candidate.");
       return false;
+    }
+  };
+
+  const handleRemoveCandidate = async (candidateId: string) => {
+    if (deletingId) return;
+    setDeletingId(candidateId);
+
+    try {
+      const res = await fetch(
+        `/api/election/${encodeURIComponent(electionId)}/candidates/${encodeURIComponent(candidateId)}`,
+        { method: "DELETE" },
+      );
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        gooeyToast.error(json.error || "Unable to delete candidate.");
+        return;
+      }
+
+      setCandidates((prev) => prev.filter((c) => c.id !== candidateId));
+      gooeyToast.success(json.message || "Candidate deleted successfully.");
+      router.refresh();
+    } catch {
+      gooeyToast.error("Network error while deleting candidate.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -221,9 +253,23 @@ export function CandidatesClient({
                     {getInitials(candidate.name)}
                   </div>
 
-                  <span className="px-2.5 py-0.5 bg-muted/60 border border-border text-[10px] font-sans font-semibold uppercase tracking-wider text-foreground">
-                    {candidate.position_title}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 bg-muted/60 border border-border text-[10px] font-sans font-semibold uppercase tracking-wider text-foreground">
+                      {candidate.position_title}
+                    </span>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCandidate(candidate.id)}
+                        disabled={deletingId === candidate.id}
+                        className="p-1.5 text-muted-foreground hover:text-status-rejected border border-transparent hover:border-border transition-colors cursor-pointer disabled:opacity-50"
+                        title="Remove candidate"
+                        aria-label={`Remove ${candidate.name}`}
+                      >
+                        <Delete02Icon size={15} />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div>

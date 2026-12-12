@@ -8,8 +8,12 @@ import { NextResponse } from "next/server";
 export const POST = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
     return NextResponse.json(
-      { error: "Unauthorized Access" },
-      { status: 401 },
+      {
+        error: "Unauthorized Access",
+      },
+      {
+        status: 401,
+      },
     );
   }
 
@@ -35,10 +39,7 @@ export const POST = auth(async (req, { params }) => {
     !UUID_REGEX.test(positionId) ||
     !UUID_REGEX.test(adminUserId)
   ) {
-    return NextResponse.json(
-      { error: "Invalid Parameters" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Invalid Parameters" }, { status: 400 });
   }
 
   if (!email || !department || !manifesto) {
@@ -183,10 +184,7 @@ export const POST = auth(async (req, { params }) => {
 
 export const GET = auth(async (req, { params }) => {
   if (!req.auth || !req.auth.user) {
-    return NextResponse.json(
-      { error: "Unauthorized Access" },
-      { status: 401 },
-    );
+    return NextResponse.json({ error: "Unauthorized Access" }, { status: 401 });
   }
 
   const userId = req.auth.user.id?.trim() ?? "";
@@ -199,10 +197,7 @@ export const GET = auth(async (req, { params }) => {
     !UUID_REGEX.test(electionId) ||
     !UUID_REGEX.test(userId)
   ) {
-    return NextResponse.json(
-      { error: "Invalid Parameters" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Invalid Parameters" }, { status: 400 });
   }
 
   try {
