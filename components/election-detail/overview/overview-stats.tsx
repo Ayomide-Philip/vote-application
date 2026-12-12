@@ -8,13 +8,17 @@ import {
 
 interface OverviewStatsProps {
   basePath: string;
+  totalPositions: number;
 }
 
-export function OverviewStats({ basePath }: OverviewStatsProps) {
+export function OverviewStats({
+  basePath,
+  totalPositions,
+}: OverviewStatsProps) {
   const stats = [
     {
       label: "Positions",
-      value: "5",
+      value: totalPositions,
       href: `${basePath}/positions`,
       icon: CheckListIcon,
     },

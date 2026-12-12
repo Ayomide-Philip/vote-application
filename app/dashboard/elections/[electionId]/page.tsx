@@ -6,6 +6,7 @@ import {
   getCachedElection,
   getCachedUserElectionRoleAndStatus,
 } from "@/server/cache/election";
+import { getCachedPositions } from "@/server/cache/position";
 
 export const instant = false;
 
@@ -20,16 +21,23 @@ async function OverviewContent({ params }: OverviewPageProps) {
   if (!session?.user?.id) redirect("/login");
 
   const decodedId = decodeURIComponent(electionId);
-  const [election, roleAndStatus] = await Promise.all([
+  const [election, roleAndStatus, positions] = await Promise.all([
     getCachedElection(decodedId.trim(), session.user.id),
     getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
+    getCachedPositions(decodedId.trim(), session.user.id),
   ]);
 
   if (!election || !roleAndStatus?.role) {
     return <ElectionNotFound />;
   }
 
-  return <OverviewClient electionId={decodedId} election={election} />;
+  return (
+    <OverviewClient
+      electionId={decodedId}
+      election={election}
+      totalPositions={positions?.length || 0}
+    />
+  );
 }
 
 export default function ElectionOverviewPage({ params }: OverviewPageProps) {
