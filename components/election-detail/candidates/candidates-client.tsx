@@ -63,7 +63,6 @@ export function CandidatesClient({
   const [isApprovedVoter, setIsApprovedVoter] = useState(false);
   const [selectedPosition, setSelectedPosition] = useState("All");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
@@ -222,49 +221,6 @@ export function CandidatesClient({
     }
   };
 
-  const handleReviewApplication = async (
-    candidateId: string,
-    status: "approved" | "rejected",
-  ) => {
-    if (reviewingId) return;
-    setReviewingId(candidateId);
-
-    try {
-      const res = await fetch(
-        `/api/election/${encodeURIComponent(electionId)}/candidates/${encodeURIComponent(candidateId)}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status }),
-        },
-      );
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        gooeyToast.error(json.error || "Unable to review application.");
-        return;
-      }
-
-      const reviewedApplication = pendingApplications.find(
-        (candidate) => candidate.id === candidateId,
-      );
-      if (status === "approved" && reviewedApplication) {
-        setCandidates((prev) => [
-          ...prev,
-          { ...reviewedApplication, status: "approved" },
-        ]);
-      }
-      setPendingApplications((prev) =>
-        prev.filter((candidate) => candidate.id !== candidateId),
-      );
-      gooeyToast.success(json.message || `Candidate application ${status}.`);
-      router.refresh();
-    } catch {
-      gooeyToast.error("Network error while reviewing application.");
-    } finally {
-      setReviewingId(null);
-    }
-  };
-
   return (
     <div className="space-y-6 text-left">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-border">
@@ -284,80 +240,40 @@ export function CandidatesClient({
           </p>
         </div>
 
-        {canEdit && (
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          >
-            <UserAdd01Icon size={16} />
-            <span>Add Candidate</span>
-          </button>
-        )}
-        {canApply && (
-          <Link
-            href={`/dashboard/elections/${encodeURIComponent(electionId)}/candidates/apply`}
-            className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center cursor-pointer shrink-0"
-          >
-            Apply for a position
-          </Link>
-        )}
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
+          {isAdmin && (
+            <Link
+              href={`/dashboard/elections/${encodeURIComponent(electionId)}/candidates/requests`}
+              className="btn btn-secondary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Candidate Requests</span>
+              {pendingApplications.length > 0 && (
+                <span className="px-1.5 py-0.5 border border-brand/30 bg-brand/10 text-brand text-[10px] tabular-nums">
+                  {pendingApplications.length}
+                </span>
+              )}
+            </Link>
+          )}
+          {canEdit && (
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <UserAdd01Icon size={16} />
+              <span>Add Candidate</span>
+            </button>
+          )}
+          {canApply && (
+            <Link
+              href={`/dashboard/elections/${encodeURIComponent(electionId)}/candidates/apply`}
+              className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center cursor-pointer"
+            >
+              Apply for a position
+            </Link>
+          )}
+        </div>
       </div>
-
-      {isAdmin && pendingApplications.length > 0 && (
-        <section className="border border-border bg-card">
-          <div className="border-b border-border bg-muted/20 px-5 py-3.5">
-            <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-foreground">
-              Candidate applications ({pendingApplications.length})
-            </h2>
-          </div>
-          <div className="divide-y divide-border/60">
-            {pendingApplications.map((candidate) => (
-              <article
-                key={candidate.id}
-                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between"
-              >
-                <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium text-foreground">
-                    {candidate.name}
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">
-                      for {candidate.position_title}
-                    </span>
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {candidate.email} · {candidate.department}
-                  </p>
-                  <p className="whitespace-pre-wrap text-xs text-muted-foreground">
-                    {candidate.manifesto}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleReviewApplication(candidate.id, "rejected")
-                    }
-                    disabled={reviewingId !== null || !canEdit}
-                    className="btn btn-secondary h-9 px-3 text-xs text-status-rejected disabled:opacity-50"
-                  >
-                    {reviewingId === candidate.id ? "Saving..." : "Reject"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleReviewApplication(candidate.id, "approved")
-                    }
-                    disabled={reviewingId !== null || !canEdit}
-                    className="btn btn-primary h-9 px-3 text-xs disabled:opacity-50"
-                  >
-                    {reviewingId === candidate.id ? "Saving..." : "Approve"}
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
 
       {isAdmin && hasStarted && (
         <div className="px-4 py-3 border border-border bg-card text-xs font-sans text-muted-foreground flex items-center gap-2.5">
