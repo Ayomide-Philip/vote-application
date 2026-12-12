@@ -8,14 +8,17 @@ import {
   SecurityCheckIcon,
   UserAdd01Icon,
 } from "hugeicons-react";
-import type { ElectionDetailMeta } from "@/server/types/election.types";
+import type {
+  ElectionDetailMeta,
+  ElectionRole,
+} from "@/server/types/election.types";
 
 interface ElectionDetailHeaderProps {
   meta: ElectionDetailMeta;
   copiedCode: boolean;
   onCopyCode: () => void;
   onOpenAddCandidate: () => void;
-  onToggleRole: (role: "admin" | "voter") => void;
+  onToggleRole: (role: ElectionRole) => void;
 }
 
 export function ElectionDetailHeader({
@@ -56,12 +59,23 @@ export function ElectionDetailHeader({
               type="button"
               onClick={() => onToggleRole("voter")}
               className={`px-2.5 py-1 transition-colors cursor-pointer ${
-                !isAdmin
+                meta.role === "voter"
                   ? "bg-card text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Voter
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleRole("candidate")}
+              className={`px-2.5 py-1 transition-colors cursor-pointer ${
+                meta.role === "candidate"
+                  ? "bg-card text-foreground font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Candidate
             </button>
           </div>
 
@@ -117,7 +131,7 @@ export function ElectionDetailHeader({
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-3xl font-heading font-semibold tracking-tight text-foreground break-words">
+          <h1 className="text-xl sm:text-3xl font-heading font-semibold tracking-tight text-foreground wrap-break-word">
             {meta.title}
           </h1>
 
@@ -143,7 +157,9 @@ export function ElectionDetailHeader({
           <div className="p-3.5 bg-muted/30 border border-border text-xs font-sans shrink-0 lg:max-w-xs space-y-1">
             <div className="flex items-center gap-1.5 text-foreground font-medium">
               <SecurityCheckIcon size={14} className="text-brand shrink-0" />
-              <span>Verified Voter</span>
+              <span>
+                {meta.role === "candidate" ? "Candidate" : "Verified Voter"}
+              </span>
             </div>
             <p className="text-[11px] text-muted-foreground leading-snug">
               One ballot per verified account.

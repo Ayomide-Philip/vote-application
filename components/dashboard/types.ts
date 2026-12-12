@@ -1,8 +1,9 @@
 import React from "react";
+import type { ElectionRole } from "@/server/types/election.types";
 
 export type ElectionStatus = "Active" | "Upcoming" | "Concluded";
 export type ElectionFilter = "All" | "Active" | "Upcoming" | "Concluded";
-export type ElectionRoleFilter = "All" | "Admin" | "Voter";
+export type ElectionRoleFilter = "All" | "Admin" | "Voter" | "Candidate";
 
 export interface ElectionCardItem {
   id: string;
@@ -14,7 +15,7 @@ export interface ElectionCardItem {
   start_time: string;
   end_time: string;
   election_type: "private" | "public";
-  role: "admin" | "voter";
+  role: ElectionRole;
   voter_status: "pending" | "approved" | "rejected" | null;
   voter_joined_at: string | null;
   total_voters: number;

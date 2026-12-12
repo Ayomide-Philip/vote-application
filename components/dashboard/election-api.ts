@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { gooeyToast } from "goey-toast";
 import { ElectionCardItem, ElectionStatus } from "./types";
+import type { ElectionRole } from "@/server/types/election.types";
 
 export interface ApiElectionRow {
   id: string;
@@ -14,12 +15,14 @@ export interface ApiElectionRow {
   start_time: string;
   end_time: string;
   election_type: "private" | "public";
-  role: "admin" | "voter";
+  role: ElectionRole;
   voter_status: "pending" | "approved" | "rejected" | null;
   voter_joined_at: string | null;
   total_voters: number;
   created_at: string;
 }
+
+type ElectionListRole = "all" | "joined" | ElectionRole;
 
 function getElectionStatus(startTime: string, endTime: string): ElectionStatus {
   const now = Date.now();
@@ -41,7 +44,7 @@ export function mapApiElectionToCardItem(
 }
 
 export async function fetchElectionsByRole(
-  role: "all" | "admin" | "voter",
+  role: ElectionListRole,
 ): Promise<ElectionCardItem[]> {
   const res = await fetch(`/api/election?role=${role}`, {
     method: "GET",
@@ -60,7 +63,7 @@ export async function fetchElectionsByRole(
   return rows.map(mapApiElectionToCardItem);
 }
 
-export function useElections(role: "all" | "admin" | "voter") {
+export function useElections(role: ElectionListRole) {
   const [elections, setElections] = useState<ElectionCardItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);

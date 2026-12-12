@@ -14,7 +14,10 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "hugeicons-react";
-import type { ElectionDetailMeta } from "@/server/types/election.types";
+import type {
+  ElectionDetailMeta,
+  ElectionRole,
+} from "@/server/types/election.types";
 
 export type ElectionSectionKey =
   | "overview"
@@ -36,7 +39,7 @@ interface ElectionWorkspaceShellProps {
   meta: ElectionDetailMeta;
   activeSection: ElectionSectionKey;
   onSelectSection: (section: ElectionSectionKey) => void;
-  onToggleRole: (role: "admin" | "voter") => void;
+  onToggleRole: (role: ElectionRole) => void;
   copiedCode: boolean;
   onCopyCode: () => void;
   pendingVotersCount: number;
@@ -160,7 +163,11 @@ export function ElectionWorkspaceShell({
           {/* Section Navigation */}
           <div className="p-3.5 space-y-2 text-left overflow-y-auto">
             <span className="block px-3 text-[10px] font-heading font-bold uppercase tracking-wider text-muted-foreground/70">
-              {isAdmin ? "Administration" : "Voter Portal"}
+              {isAdmin
+                ? "Administration"
+                : meta.role === "candidate"
+                  ? "Candidate Portal"
+                  : "Voter Portal"}
             </span>
             <nav className="space-y-1">
               {navItems.map((item) => {
@@ -216,7 +223,7 @@ export function ElectionWorkspaceShell({
           <span className="block text-[10px] font-heading font-bold uppercase tracking-wider text-muted-foreground/70">
             View Mode
           </span>
-          <div className="grid grid-cols-2 border border-border bg-muted/40 p-0.5 text-[11px] font-sans">
+          <div className="grid grid-cols-3 border border-border bg-muted/40 p-0.5 text-[11px] font-sans">
             <button
               type="button"
               onClick={() => onToggleRole("admin")}
@@ -241,12 +248,32 @@ export function ElectionWorkspaceShell({
                 }
               }}
               className={`py-1.5 transition-colors cursor-pointer ${
-                !isAdmin
+                meta.role === "voter"
                   ? "bg-card text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Voter
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onToggleRole("candidate");
+                if (
+                  activeSection === "positions" ||
+                  activeSection === "voters" ||
+                  activeSection === "settings"
+                ) {
+                  onSelectSection("candidates");
+                }
+              }}
+              className={`py-1.5 transition-colors cursor-pointer ${
+                meta.role === "candidate"
+                  ? "bg-card text-foreground font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Candidate
             </button>
           </div>
         </div>

@@ -24,6 +24,7 @@ import { ResultsPanel } from "./results/results-panel";
 import type {
   CandidateItem,
   ElectionDetailMeta,
+  ElectionRole,
   VoterMember,
 } from "@/server/types/election.types";
 import { VoterApprovalsPanel } from "./voters/voter-approvals-panel";
@@ -94,7 +95,7 @@ export function ElectionWorkspaceClient({
 }: {
   electionId: string;
 }) {
-  const [role, setRole] = useState<"admin" | "voter">("admin");
+  const [role, setRole] = useState<ElectionRole>("admin");
   const [activeSection, setActiveSection] =
     useState<ElectionSectionKey>("overview");
   const [positions, setPositions] = useState<string[]>(INITIAL_POSITIONS);
@@ -250,7 +251,7 @@ export function ElectionWorkspaceClient({
               </p>
             </div>
 
-            <div className="flex flex-col gap-3 shrink-0 lg:min-w-[200px]">
+            <div className="flex flex-col gap-3 shrink-0 lg:min-w-50">
               <div className="border border-border bg-muted/20 px-4 py-3 space-y-1">
                 <span className="block text-[10px] font-heading font-bold uppercase tracking-wider text-muted-foreground">
                   Voting Window
@@ -489,8 +490,8 @@ export function ElectionWorkspaceClient({
             title,
             description: "",
             display_order: idx + 1,
+            total_candidate: candidateCountsByPos[title] ?? 0,
           }))}
-          candidateCounts={candidateCountsByPos}
           onRemovePosition={(id) =>
             setPositions((prev) => prev.filter((p) => p !== id))
           }

@@ -65,7 +65,7 @@ export function ElectionCard({
               {election.role}
             </span>
 
-            {election.role === "voter" && election.voter_status && (
+            {election.role !== "admin" && election.voter_status && (
               <span
                 className={`px-2 py-0.5 text-[10px] font-sans font-semibold uppercase tracking-wider border ${
                   election.voter_status === "approved"
