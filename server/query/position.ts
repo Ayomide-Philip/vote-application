@@ -1,7 +1,25 @@
 export const CREATE_POSITION_QUERY = `
-  INSERT INTO positions (election_id, title, description, display_order, mode)
-    VALUES ($1, $2, $3, $4, $5)
-    RETURNING id, election_id, title, description, display_order, mode
+  INSERT INTO positions (
+    election_id,
+    title,
+    description,
+    display_order,
+    mode,
+    allow_applications,
+    application_start_time,
+    application_end_time
+  )
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    RETURNING
+      id,
+      election_id,
+      title,
+      description,
+      display_order,
+      mode,
+      allow_applications,
+      application_start_time,
+      application_end_time
 `;
 
 export const GET_ALL_POSITIONS_QUERY = `
@@ -12,6 +30,9 @@ export const GET_ALL_POSITIONS_QUERY = `
     p.description,
     p.display_order,
     p.mode,
+    p.allow_applications,
+    p.application_start_time,
+    p.application_end_time,
 	COUNT(c.id) as total_candidate
 FROM
     positions as p

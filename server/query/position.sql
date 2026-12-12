@@ -7,6 +7,22 @@ create table positions (
     description varchar(255) not null default '',
     display_order integer not null default 0,
     mode varchar(20) not null default 'single' check (mode in ('single', 'multiple')),
+    allow_applications boolean not null default false,
+    application_start_time timestamptz,
+    application_end_time timestamptz,
+    constraint positions_application_window_check check (
+        (
+            not allow_applications
+            and application_start_time is null
+            and application_end_time is null
+        )
+        or (
+            allow_applications
+            and application_start_time is not null
+            and application_end_time is not null
+            and application_start_time < application_end_time
+        )
+    ),
     created_at timestamp
     with
         time zone default now (),

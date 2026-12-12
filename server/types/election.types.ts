@@ -67,6 +67,9 @@ export interface PositionItem {
   display_order: number;
   mode?: "single" | "multiple";
   total_candidate: number;
+  allow_applications: boolean;
+  application_start_time: string | null;
+  application_end_time: string | null;
 }
 
 export interface VoterMember {
