@@ -252,8 +252,9 @@ export function ElectionSettingsClient({
               Access
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Control who can join. Eligibility rules are shown for reference
-              and cannot be changed here.
+              Everyone joins with the election code and must meet the eligibility
+              rule. Public joins are approved automatically; private join
+              requests need admin approval.
             </p>
           </div>
           <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
@@ -294,10 +295,10 @@ export function ElectionSettingsClient({
                 className={`${textInputClass} bg-muted/40`}
               />
             </div>
-            {role === "admin" && visibility === "private" && (
+            {role === "admin" && (
               <div className="space-y-1.5 sm:col-span-2">
                 <span className="block text-xs font-medium text-foreground">
-                  Private election code
+                  Election code
                 </span>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <code className="flex min-h-10 min-w-0 flex-1 items-center border border-border bg-muted/40 px-3 text-sm text-foreground">
@@ -312,7 +313,8 @@ export function ElectionSettingsClient({
                   </button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Share this code only with people you want to invite.
+                  Share this code with eligible participants. Public joins are
+                  auto-approved; private joins require admin approval.
                 </p>
               </div>
             )}
