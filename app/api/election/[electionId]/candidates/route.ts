@@ -165,6 +165,10 @@ export const POST = auth(async (req, { params }) => {
     );
 
     revalidateTag(`election-candidates-${electionId}`, { expire: 0 });
+    revalidateTag(
+      `user-election-role-status-${electionId}-${candidateUserId}`,
+      { expire: 0 },
+    );
 
     return NextResponse.json(
       {

@@ -94,8 +94,8 @@ export const DELETE = auth(async (req, { params }) => {
       );
     }
 
-    const { rowCount } = await pool.query(
-      "DELETE FROM candidates WHERE id = $1 AND election_id = $2",
+    const { rows: deletedRows, rowCount } = await pool.query(
+      "DELETE FROM candidates WHERE id = $1 AND election_id = $2 RETURNING user_id",
       [candidateId, electionId],
     );
 
@@ -107,6 +107,10 @@ export const DELETE = auth(async (req, { params }) => {
     }
 
     revalidateTag(`election-candidates-${electionId}`, { expire: 0 });
+    revalidateTag(
+      `user-election-role-status-${electionId}-${deletedRows[0].user_id}`,
+      { expire: 0 },
+    );
 
     return NextResponse.json(
       { message: "Candidate deleted successfully" },
