@@ -37,8 +37,8 @@ async function OverviewContent({ params }: OverviewPageProps) {
     <OverviewClient
       electionId={decodedId}
       election={election}
-      totalPositions={positions?.length || 0}
-      totalCandidates={candidates?.length || 0}
+      positions={positions || []}
+      candidates={candidates || []}
     />
   );
 }
