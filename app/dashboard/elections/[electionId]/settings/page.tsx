@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { ElectionNotFound } from "@/components/election-detail";
+import { ElectionSettingsClient } from "@/components/election-detail/settings/election-settings-client";
 import {
   getCachedElection,
   getCachedUserElectionRoleAndStatus,
 } from "@/server/cache/election";
+import pool from "@/server/config/db";
 
 interface SettingsPageProps {
   params: Promise<{
@@ -11,78 +15,41 @@ interface SettingsPageProps {
   }>;
 }
 
-function formatDateRange(startIso: string, endIso: string) {
-  const fmt = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  return `${fmt.format(new Date(startIso))} — ${fmt.format(new Date(endIso))}`;
-}
-
 async function SettingsContent({ params }: SettingsPageProps) {
   const [{ electionId }, session] = await Promise.all([params, auth()]);
-  const decodedId = decodeURIComponent(electionId);
-  const [roleAndStatus, election] = session?.user?.id
-    ? await Promise.all([
-        getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
-        getCachedElection(decodedId.trim(), session.user.id),
-      ])
-    : [null, null];
+  if (!session?.user?.id) redirect("/login");
+
+  const decodedId = decodeURIComponent(electionId).trim();
+  const [roleAndStatus, election] = await Promise.all([
+    getCachedUserElectionRoleAndStatus(decodedId, session.user.id),
+    getCachedElection(decodedId, session.user.id),
+  ]);
 
   if (!roleAndStatus?.role || !election) {
-    return (
-      <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
-        Election settings are unavailable.
-      </div>
-    );
+    return <ElectionNotFound />;
   }
 
-  return (
-    <div className="space-y-6 text-left">
-      <div className="pb-4 border-b-2 border-border">
-        <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
-          Settings
-        </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1">
-          View ballot configuration and eligibility access rules.
-        </p>
-      </div>
+  const { rows } = await pool.query<{ now: Date }>(
+    "SELECT CURRENT_TIMESTAMP AS now",
+  );
+  const currentTime = new Date(rows[0].now).getTime();
+  const startTime = new Date(election.start_time).getTime();
+  const endTime = new Date(election.end_time).getTime();
+  const phase =
+    currentTime < startTime
+      ? "Upcoming"
+      : currentTime > endTime
+        ? "Concluded"
+        : "Active";
 
-      <div className="border border-border bg-card text-xs font-sans">
-        <div className="px-5 py-3.5 border-b border-border bg-muted/20">
-          <h2 className="text-xs font-heading font-bold uppercase tracking-wider text-foreground">
-            Configuration &amp; Access Rules
-          </h2>
-        </div>
-        <div className="divide-y divide-border/60">
-          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span className="text-muted-foreground">Election ID</span>
-            <span className="font-mono text-foreground break-all">
-              {decodedId}
-            </span>
-          </div>
-          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span className="text-muted-foreground">Visibility</span>
-            <span className="text-foreground capitalize">
-              {election.election_type}
-            </span>
-          </div>
-          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span className="text-muted-foreground">Domain Scope</span>
-            <span className="font-mono text-foreground">
-              {election.election_domain_label || "All verified accounts"}
-            </span>
-          </div>
-          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <span className="text-muted-foreground">Schedule</span>
-            <span className="text-foreground">
-              {formatDateRange(election.start_time, election.end_time)}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+  return (
+    <ElectionSettingsClient
+      election={election}
+      role={roleAndStatus.role}
+      membershipStatus={roleAndStatus.status}
+      phase={phase}
+      canEdit={roleAndStatus.role === "admin" && currentTime < startTime}
+    />
   );
 }
 
@@ -90,7 +57,15 @@ export default function ElectionSettingsPage({ params }: SettingsPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="h-48 bg-card border border-border/60 animate-pulse" />
+        <div className="space-y-5">
+          <div className="h-20 animate-pulse border border-border bg-card" />
+          {[0, 1, 2].map((section) => (
+            <div
+              key={section}
+              className="h-48 animate-pulse border border-border bg-card"
+            />
+          ))}
+        </div>
       }
     >
       <SettingsContent params={params} />

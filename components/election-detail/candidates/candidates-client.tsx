@@ -381,10 +381,10 @@ export function CandidatesClient({
                       </button>
                     )}
                   </div>
-                  <h3 className="mt-2 break-words font-heading text-base font-medium leading-tight text-foreground">
+                  <h3 className="mt-2 wrap-break-word font-heading text-base font-medium leading-tight text-foreground">
                     {candidate.name}
                   </h3>
-                  <p className="mt-1 break-words text-xs text-muted-foreground">
+                  <p className="mt-1 wrap-break-word text-xs text-muted-foreground">
                     {candidate.department}
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export function CandidatesClient({
                 <h4 className="mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                   Manifesto
                 </h4>
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+                <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-foreground">
                   {getManifestoPreview(candidate.manifesto)}
                 </p>
               </section>
