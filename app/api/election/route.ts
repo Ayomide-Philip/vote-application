@@ -10,6 +10,8 @@ import { ELECTION_CODE_REGEX } from "@/server/lib/validation";
 import {
   GET_ADMIN_ELECTIONS_QUERY,
   GET_ALL_ELECTIONS_QUERY,
+  GET_CANDIDATE_ELECTIONS_QUERY,
+  GET_JOINED_ELECTIONS_QUERY,
   GET_VOTER_ELECTIONS_QUERY,
 } from "@/server/query/election";
 
@@ -378,12 +380,13 @@ export const GET = auth(async (req) => {
   const searchParams = req.nextUrl.searchParams;
   const role =
     searchParams.get("role")?.toLowerCase() ||
-    ("all" as "admin" | "voter" | "all");
+    ("all" as "admin" | "voter" | "candidate" | "joined" | "all");
 
-  if (!["admin", "voter", "all"].includes(role)) {
+  if (!["admin", "voter", "candidate", "joined", "all"].includes(role)) {
     return NextResponse.json(
       {
-        error: " Invalid role parameter. Must be either 'admin' or 'voter'.",
+        error:
+          "Invalid role parameter. Must be 'admin', 'voter', 'candidate', 'joined', or 'all'.",
       },
       {
         status: 400,
@@ -421,9 +424,13 @@ export const GET = auth(async (req) => {
     const query =
       role === "admin"
         ? GET_ADMIN_ELECTIONS_QUERY
-        : role === "voter"
-          ? GET_VOTER_ELECTIONS_QUERY
-          : GET_ALL_ELECTIONS_QUERY;
+        : role === "candidate"
+          ? GET_CANDIDATE_ELECTIONS_QUERY
+          : role === "joined"
+            ? GET_JOINED_ELECTIONS_QUERY
+            : role === "voter"
+              ? GET_VOTER_ELECTIONS_QUERY
+              : GET_ALL_ELECTIONS_QUERY;
 
     const { rows } = await pool.query(query, [userId]);
 

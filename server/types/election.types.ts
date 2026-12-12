@@ -9,15 +9,17 @@ export interface CachedUserElection {
   election_domain_label: string | null;
   created_at: string;
   voter_status: "pending" | "approved" | "rejected" | null;
-  role: "admin" | "voter" | null;
+  role: ElectionRole | null;
   start_time: string;
   end_time: string;
 }
 
 export interface CachedUserElectionRoleAndStatus {
   status: "pending" | "approved" | "rejected" | null;
-  role: "admin" | "voter" | null;
+  role: ElectionRole | null;
 }
+
+export type ElectionRole = "admin" | "voter" | "candidate";
 
 export interface CachedElectionDetails {
   election_id: string;
@@ -91,7 +93,7 @@ export interface ElectionDetailMeta {
   title: string;
   description: string;
   status: ElectionStatus;
-  role: "admin" | "voter";
+  role: ElectionRole;
   visibility: "private" | "public";
   domain: string;
   schedule: string;

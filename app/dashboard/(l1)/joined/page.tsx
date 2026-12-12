@@ -12,7 +12,7 @@ import {
 const FILTERS: ElectionFilter[] = ["All", "Active", "Upcoming", "Concluded"];
 
 export default function JoinedElectionsPage() {
-  const { elections, isLoading, reload } = useElections("voter");
+  const { elections, isLoading, reload } = useElections("joined");
   const [filter, setFilter] = useState<ElectionFilter>("All");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [isJoinOpen, setIsJoinOpen] = useState(false);
@@ -35,7 +35,7 @@ export default function JoinedElectionsPage() {
             Joined Ballots
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1">
-            Elections you joined as a voter.
+            Elections where you are a voter or candidate.
           </p>
         </div>
 

@@ -28,12 +28,14 @@ export function ElectionsSection({
     const matchesRole =
       roleFilter === "All" ||
       (roleFilter === "Admin" && e.role === "admin") ||
-      (roleFilter === "Voter" && e.role === "voter");
+      (roleFilter === "Voter" && e.role === "voter") ||
+      (roleFilter === "Candidate" && e.role === "candidate");
     return matchesStatus && matchesRole;
   });
 
   const adminCount = elections.filter((e) => e.role === "admin").length;
   const voterCount = elections.filter((e) => e.role === "voter").length;
+  const candidateCount = elections.filter((e) => e.role === "candidate").length;
 
   return (
     <div className="space-y-5">
@@ -76,6 +78,17 @@ export function ElectionsSection({
               }`}
             >
               Voter ({voterCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => onRoleFilterChange("Candidate")}
+              className={`px-2.5 py-1 transition-colors cursor-pointer ${
+                roleFilter === "Candidate"
+                  ? "bg-card text-foreground font-semibold shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Candidate ({candidateCount})
             </button>
           </div>
 
