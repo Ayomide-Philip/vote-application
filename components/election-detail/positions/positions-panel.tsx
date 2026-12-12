@@ -43,6 +43,17 @@ function GripDotsIcon() {
   );
 }
 
+function formatApplicationWindow(start: string, end: string) {
+  const formatter = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${formatter.format(new Date(start))} – ${formatter.format(new Date(end))}`;
+}
+
 export function PositionsPanel({
   positions,
   onRemovePosition,
@@ -279,6 +290,26 @@ export function PositionsPanel({
                     <p className="text-xs font-sans text-muted-foreground leading-relaxed line-clamp-3">
                       {pos.description}
                     </p>
+                  )}
+                </div>
+
+                <div className="text-[11px] font-sans text-muted-foreground">
+                  {pos.allow_applications &&
+                  pos.application_start_time &&
+                  pos.application_end_time ? (
+                    <>
+                      <span className="font-medium text-foreground">
+                        User applications enabled
+                      </span>
+                      <p className="mt-1">
+                        {formatApplicationWindow(
+                          pos.application_start_time,
+                          pos.application_end_time,
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <span>Admin-assigned candidates</span>
                   )}
                 </div>
               </div>

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
 import { Add01Icon, LockKeyIcon } from "hugeicons-react";
 import type { PositionItem } from "@/server/types/election.types";
 import { useElectionRole } from "../election-context";
-import { AddPositionModal } from "./add-position-modal";
 import { PositionsPanel } from "./positions-panel";
 
 interface PositionsClientProps {
@@ -27,7 +27,6 @@ export function PositionsClient({
   const isAdmin = role === "admin";
 
   const [positions, setPositions] = useState<PositionItem[]>(initialPositions);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
@@ -44,42 +43,6 @@ export function PositionsClient({
   const hasStarted = now !== null && now >= new Date(startTime).getTime();
   const hasEnded = now !== null && now > new Date(endTime).getTime();
   const canEdit = isAdmin && !hasStarted;
-
-  const handleAddPosition = async (data: {
-    title: string;
-    description: string;
-    mode: "single" | "multiple";
-  }): Promise<boolean> => {
-    try {
-      const res = await fetch(
-        `/api/election/${encodeURIComponent(electionId)}/positions`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        },
-      );
-
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        gooeyToast.error(json.error || "Unable to create position.");
-        return false;
-      }
-
-      if (json.position) {
-        setPositions((prev) => [
-          ...prev,
-          { ...json.position, total_candidate: 0 },
-        ]);
-      }
-      gooeyToast.success(json.message || `Added "${data.title}" position.`);
-      router.refresh();
-      return true;
-    } catch {
-      gooeyToast.error("Network error while creating position.");
-      return false;
-    }
-  };
 
   const handleRemovePosition = async (positionId: string) => {
     if (deletingId) return;
@@ -163,14 +126,13 @@ export function PositionsClient({
         </div>
 
         {canEdit && (
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
+          <Link
+            href={`/dashboard/elections/${encodeURIComponent(electionId)}/positions/create`}
             className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <Add01Icon size={15} />
             <span>Add Position</span>
-          </button>
+          </Link>
         )}
       </div>
 
@@ -193,14 +155,6 @@ export function PositionsClient({
         onReorderPositions={handleReorderPositions}
       />
 
-      {canEdit && (
-        <AddPositionModal
-          isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
-          existingTitles={positions.map((p) => p.title)}
-          onAdd={handleAddPosition}
-        />
-      )}
     </div>
   );
 }

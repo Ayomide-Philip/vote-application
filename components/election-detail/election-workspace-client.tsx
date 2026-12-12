@@ -491,6 +491,9 @@ export function ElectionWorkspaceClient({
             description: "",
             display_order: idx + 1,
             total_candidate: candidateCountsByPos[title] ?? 0,
+            allow_applications: false,
+            application_start_time: null,
+            application_end_time: null,
           }))}
           onRemovePosition={(id) =>
             setPositions((prev) => prev.filter((p) => p !== id))

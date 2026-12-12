@@ -40,9 +40,16 @@ export const POST = auth(async (req, { params }) => {
     );
   }
 
-  const { title, description, mode } = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => ({}));
+  const title = typeof body?.title === "string" ? body.title.trim() : "";
+  const description =
+    typeof body?.description === "string" ? body.description.trim() : "";
+  const mode = typeof body?.mode === "string" ? body.mode.trim() : "";
+  const allowApplications = body?.allow_applications ?? false;
+  const applicationStartValue = body?.application_start_time;
+  const applicationEndValue = body?.application_end_time;
 
-  if (!title?.trim() || !description?.trim() || !mode?.trim()) {
+  if (!title || !description || !mode) {
     return NextResponse.json(
       {
         error: "Missing required fields",
@@ -53,10 +60,7 @@ export const POST = auth(async (req, { params }) => {
     );
   }
 
-  if (
-    title?.trim() &&
-    (title?.trim()?.length < 3 || title?.trim()?.length > 100)
-  ) {
+  if (title.length < 3 || title.length > 100) {
     return NextResponse.json(
       {
         error: "Title must be between 3 and 100 characters",
@@ -67,10 +71,7 @@ export const POST = auth(async (req, { params }) => {
     );
   }
 
-  if (
-    description?.trim() &&
-    (description?.trim()?.length < 0 || description?.trim()?.length > 255)
-  ) {
+  if (description.length > 255) {
     return NextResponse.json(
       {
         error: "Description must be between 0 and 255 characters",
@@ -81,7 +82,7 @@ export const POST = auth(async (req, { params }) => {
     );
   }
 
-  if (mode?.trim() && !["single", "multiple"].includes(mode?.trim())) {
+  if (!["single", "multiple"].includes(mode)) {
     return NextResponse.json(
       {
         error: "Invalid mode. Must be either 'single' or 'multiple'",
@@ -90,6 +91,41 @@ export const POST = auth(async (req, { params }) => {
         status: 400,
       },
     );
+  }
+
+  if (typeof allowApplications !== "boolean") {
+    return NextResponse.json(
+      { error: "allow_applications must be a boolean" },
+      { status: 400 },
+    );
+  }
+
+  let applicationStartTime: Date | null = null;
+  let applicationEndTime: Date | null = null;
+
+  if (allowApplications) {
+    if (
+      typeof applicationStartValue !== "string" ||
+      typeof applicationEndValue !== "string"
+    ) {
+      return NextResponse.json(
+        { error: "Application start and end times are required" },
+        { status: 400 },
+      );
+    }
+
+    applicationStartTime = new Date(applicationStartValue);
+    applicationEndTime = new Date(applicationEndValue);
+
+    if (
+      Number.isNaN(applicationStartTime.getTime()) ||
+      Number.isNaN(applicationEndTime.getTime())
+    ) {
+      return NextResponse.json(
+        { error: "Application times must be valid dates" },
+        { status: 400 },
+      );
+    }
   }
 
   try {
@@ -121,7 +157,7 @@ export const POST = auth(async (req, { params }) => {
     }
 
     const electionDetails = await pool.query(
-      `select creator_id, start_time, end_time from elections where id = $1 and creator_id = $2`,
+      `select creator_id, start_time from elections where id = $1 and creator_id = $2`,
       [electionId?.trim(), userId?.trim()],
     );
 
@@ -138,25 +174,33 @@ export const POST = auth(async (req, { params }) => {
 
     const now = new Date();
     const startTime = new Date(electionDetails.rows[0].start_time);
-    const endTime = new Date(electionDetails.rows[0].end_time);
 
     if (now >= startTime) {
       return NextResponse.json(
+        { error: "Cannot add positions after the election has started" },
+        { status: 400 },
+      );
+    }
+
+    if (
+      allowApplications &&
+      applicationStartTime &&
+      applicationEndTime &&
+      (applicationStartTime >= applicationEndTime ||
+        applicationEndTime >= startTime)
+    ) {
+      return NextResponse.json(
         {
           error:
-            now > endTime
-              ? "Cannot add positions after the election has ended"
-              : "Cannot add positions after the election has started",
+            "The application end time must be after its start time and before the election starts",
         },
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
 
     const { rowCount } = await pool.query(
-      `SELECT id FROM positions WHERE election_id = $1 AND title = $2`,
-      [electionId?.trim(), title?.trim()],
+      `SELECT id FROM positions WHERE election_id = $1 AND lower(title) = lower($2)`,
+      [electionId?.trim(), title],
     );
 
     if ((rowCount ?? 0) > 0) {
@@ -194,10 +238,13 @@ export const POST = auth(async (req, { params }) => {
 
     const { rows } = await pool.query(CREATE_POSITION_QUERY, [
       electionId?.trim(),
-      title?.trim(),
-      description?.trim(),
+      title,
+      description,
       nextOrder,
-      mode?.trim(),
+      mode,
+      allowApplications,
+      applicationStartTime,
+      applicationEndTime,
     ]);
 
     revalidateTag(`election-positions-${electionId?.trim()}`, {
