@@ -9,11 +9,13 @@ import {
 interface OverviewStatsProps {
   basePath: string;
   totalPositions: number;
+  totalCandidates: number;
 }
 
 export function OverviewStats({
   basePath,
   totalPositions,
+  totalCandidates,
 }: OverviewStatsProps) {
   const stats = [
     {
@@ -24,7 +26,7 @@ export function OverviewStats({
     },
     {
       label: "Candidates",
-      value: "3",
+      value: totalCandidates,
       href: `${basePath}/candidates`,
       icon: UserIcon,
     },

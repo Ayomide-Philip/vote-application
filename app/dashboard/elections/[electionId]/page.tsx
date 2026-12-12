@@ -7,6 +7,7 @@ import {
   getCachedUserElectionRoleAndStatus,
 } from "@/server/cache/election";
 import { getCachedPositions } from "@/server/cache/position";
+import { getCachedElectionCandidates } from "@/server/cache/candidates";
 
 export const instant = false;
 
@@ -21,10 +22,11 @@ async function OverviewContent({ params }: OverviewPageProps) {
   if (!session?.user?.id) redirect("/login");
 
   const decodedId = decodeURIComponent(electionId);
-  const [election, roleAndStatus, positions] = await Promise.all([
+  const [election, roleAndStatus, positions, candidates] = await Promise.all([
     getCachedElection(decodedId.trim(), session.user.id),
     getCachedUserElectionRoleAndStatus(decodedId.trim(), session.user.id),
     getCachedPositions(decodedId.trim(), session.user.id),
+    getCachedElectionCandidates(decodedId.trim(), session.user.id),
   ]);
 
   if (!election || !roleAndStatus?.role) {
@@ -36,6 +38,7 @@ async function OverviewContent({ params }: OverviewPageProps) {
       electionId={decodedId}
       election={election}
       totalPositions={positions?.length || 0}
+      totalCandidates={candidates?.length || 0}
     />
   );
 }
