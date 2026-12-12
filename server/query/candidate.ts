@@ -65,20 +65,20 @@ export const GET_USER_CANDIDATE_APPLICATION_QUERY = `
 
 export const GET_USER_ELECTION_CANDIDACY_QUERY = `
   SELECT
-    c.id,
-    c.election_id,
     e.title AS election_title,
     p.title AS position_title,
     c.status,
     c.department,
     c.manifesto,
     c.created_at,
-    e.title AS election_title,
+    u.fullname AS candidate_name,
+    u.email AS candidate_email,
     e.start_time,
     e.end_time
   FROM candidates AS c
   INNER JOIN elections AS e ON e.id = c.election_id
   INNER JOIN positions AS p ON p.id = c.position_id
+  INNER JOIN users AS u ON u.id = c.user_id
   WHERE c.election_id = $1
     AND c.user_id = $2
 `;
