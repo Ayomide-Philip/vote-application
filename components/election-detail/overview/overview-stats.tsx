@@ -32,13 +32,13 @@ export function OverviewStats({
     },
     {
       label: "Joined Voters",
-      value: "2",
+      value: 0,
       href: `${basePath}/voters`,
       icon: UserGroupIcon,
     },
     {
       label: "Ballots Cast",
-      value: "1,320",
+      value: 0,
       href: `${basePath}/results`,
       icon: Analytics01Icon,
     },
@@ -61,7 +61,7 @@ export function OverviewStats({
               <Icon size={16} className="text-brand shrink-0" />
             </div>
             <span className="block text-2xl sm:text-3xl font-heading font-semibold tabular-nums text-foreground">
-              {stat.value}
+              {stat.value || 0}
             </span>
           </Link>
         );

@@ -27,10 +27,14 @@ export function OverviewClient({
       <OverviewHeader basePath={basePath} election={election} />
       <OverviewStats
         basePath={basePath}
-        totalPositions={positions?.length || 0}
-        totalCandidates={candidates?.length || 0}
+        totalPositions={positions.length}
+        totalCandidates={candidates.length}
       />
-      <OverviewPreviews basePath={basePath} />
+      <OverviewPreviews
+        basePath={basePath}
+        candidates={candidates}
+        positions={positions}
+      />
     </div>
   );
 }
