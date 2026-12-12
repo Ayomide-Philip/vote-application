@@ -158,9 +158,11 @@ export const POST = auth(async (req, { params }) => {
     }
 
     const { rows: insertedRows } = await pool.query(
-      `INSERT INTO candidates (user_id, election_id, department, manifesto, position_id)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, user_id, election_id, department, manifesto, position_id, created_at`,
+      `INSERT INTO candidates (
+         user_id, election_id, department, manifesto, position_id, status
+       )
+       VALUES ($1, $2, $3, $4, $5, 'approved')
+       RETURNING id, user_id, election_id, department, manifesto, position_id, status, created_at`,
       [candidateUserId, electionId, department, manifesto, positionId],
     );
 
