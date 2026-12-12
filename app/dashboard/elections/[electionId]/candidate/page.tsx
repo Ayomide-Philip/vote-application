@@ -75,7 +75,7 @@ async function MyCandidacyContent({ params }: MyCandidacyPageProps) {
     <div className="space-y-8 text-left">
       <header className="border-b-2 border-border pb-5">
         <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
-          My Candidacy
+          Candidate Profile
         </h1>
         <p className="mt-1 text-xs sm:text-sm font-sans text-muted-foreground">
           Your application status and election details.
