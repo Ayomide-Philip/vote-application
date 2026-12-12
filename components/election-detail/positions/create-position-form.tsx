@@ -135,12 +135,6 @@ export function CreatePositionForm({
             Set the position details and how candidates can be selected.
           </p>
         </div>
-        <Link
-          href={`/dashboard/elections/${encodeURIComponent(electionId)}/positions`}
-          className="btn btn-secondary h-9 px-3 text-xs shrink-0"
-        >
-          Cancel
-        </Link>
       </div>
 
       <form
@@ -181,7 +175,7 @@ export function CreatePositionForm({
             rows={4}
             maxLength={255}
             placeholder="Describe the responsibilities of this position."
-            className="text-input w-full resize-y p-3 text-xs font-sans"
+            className="text-input w-full resize-none p-3 text-xs font-sans"
             disabled={isSubmitting}
             required
           />

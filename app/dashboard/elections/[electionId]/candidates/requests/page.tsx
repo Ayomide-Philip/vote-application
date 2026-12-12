@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ElectionNotFound } from "@/components/election-detail";
 import { CandidateRequestsClient } from "@/components/election-detail/candidates/candidate-requests-client";
-import { getCachedElection } from "@/server/cache/election";
-import { getCachedUserElectionRoleAndStatus } from "@/server/cache/election";
+import {
+  getCachedElection,
+  getCachedUserElectionRoleAndStatus,
+} from "@/server/cache/election";
 import pool from "@/server/config/db";
 import { GET_PENDING_CANDIDATE_APPLICATIONS_QUERY } from "@/server/query/candidate";
 import type { CachedElectionCandidate } from "@/server/types/election.types";
@@ -30,12 +32,19 @@ async function CandidateRequestsContent({
   }
 
   if (roleAndStatus.role !== "admin") {
-    redirect(`/dashboard/elections/${encodeURIComponent(decodedId)}/candidates`);
+    redirect(
+      `/dashboard/elections/${encodeURIComponent(decodedId)}/candidates`,
+    );
   }
 
-  const { rows } = await pool.query(GET_PENDING_CANDIDATE_APPLICATIONS_QUERY, [
-    decodedId,
+  const [applicationsResult, reviewWindowResult] = await Promise.all([
+    pool.query(GET_PENDING_CANDIDATE_APPLICATIONS_QUERY, [decodedId]),
+    pool.query<{ can_review: boolean }>(
+      "SELECT CURRENT_TIMESTAMP < $1::timestamptz AS can_review",
+      [election.start_time],
+    ),
   ]);
+  const { rows } = applicationsResult;
   const applications: CachedElectionCandidate[] = rows.map((row) => ({
     ...row,
     created_at: new Date(row.created_at).toISOString(),
@@ -45,7 +54,7 @@ async function CandidateRequestsContent({
     <CandidateRequestsClient
       electionId={decodedId}
       initialApplications={applications}
-      canReview={Date.now() < new Date(election.start_time).getTime()}
+      canReview={reviewWindowResult.rows[0].can_review}
     />
   );
 }
@@ -55,7 +64,9 @@ export default function CandidateRequestsPage({
 }: CandidateRequestsPageProps) {
   return (
     <Suspense
-      fallback={<div className="h-48 animate-pulse border border-border bg-card" />}
+      fallback={
+        <div className="h-48 animate-pulse border border-border bg-card" />
+      }
     >
       <CandidateRequestsContent params={params} />
     </Suspense>

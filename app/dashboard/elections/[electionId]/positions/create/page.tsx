@@ -52,7 +52,9 @@ export default function CreatePositionPage({
 }: CreatePositionPageProps) {
   return (
     <Suspense
-      fallback={<div className="h-64 bg-card border border-border/60 animate-pulse" />}
+      fallback={
+        <div className="h-64 bg-card border border-border/60 animate-pulse" />
+      }
     >
       <CreatePositionContent params={params} />
     </Suspense>
