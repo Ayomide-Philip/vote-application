@@ -52,7 +52,7 @@ export interface CachedElectionCandidate {
   position_id: string;
   position_title: string;
   name: string;
-  email: string;
+  email?: string;
   image_url: string | null;
   department: string;
   manifesto: string;

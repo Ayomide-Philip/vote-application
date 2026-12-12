@@ -6,7 +6,6 @@ export const GET_ALL_CANDIDATE_FOR_ELECTIONS = `
     c.position_id,
     p.title AS position_title,
     u.fullname AS name,
-    u.email,
     u.image_url,
     c.department,
     c.manifesto,

@@ -37,6 +37,17 @@ function getInitials(name: string) {
     .join("");
 }
 
+function isPresident(title: string) {
+  return title.trim().toLowerCase() === "president";
+}
+
+function getManifestoPreview(manifesto: string) {
+  const characters = Array.from(manifesto);
+  return characters.length > 100
+    ? `${characters.slice(0, 100).join("")}…`
+    : manifesto;
+}
+
 export function CandidatesClient({
   electionId,
   initialCandidates,
@@ -137,10 +148,10 @@ export function CandidatesClient({
     (v) => v.status === "approved" && !candidateUserIds.has(v.user_id),
   );
 
-  const positionTabs = [
-    "All",
-    ...Array.from(new Set(positions.map((p) => p.title))),
-  ];
+  const orderedPositions = Array.from(
+    new Set(positions.map((p) => p.title)),
+  ).sort((a, b) => Number(isPresident(b)) - Number(isPresident(a)));
+  const positionTabs = ["All", ...orderedPositions];
   const canApply =
     applicationDataLoaded &&
     !isAdmin &&
@@ -153,6 +164,11 @@ export function CandidatesClient({
     selectedPosition === "All"
       ? candidates
       : candidates.filter((c) => c.position_title === selectedPosition);
+  const orderedCandidates = [...filtered].sort(
+    (a, b) =>
+      Number(isPresident(b.position_title)) -
+      Number(isPresident(a.position_title)),
+  );
 
   const handleAddCandidate = async (payload: {
     email: string;
@@ -335,28 +351,29 @@ export function CandidatesClient({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((candidate) => (
-            <div
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {orderedCandidates.map((candidate) => (
+            <article
               key={candidate.id}
-              className="bg-card border border-border overflow-hidden flex flex-col justify-between text-left"
+              className="flex min-w-0 flex-col border border-border bg-card text-left"
             >
-              <div className="p-6 space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="w-11 h-11 border bg-muted/40 border-border text-brand flex items-center justify-center font-heading font-bold text-xs shrink-0">
-                    {getInitials(candidate.name)}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 bg-muted/60 border border-border text-[10px] font-sans font-semibold uppercase tracking-wider text-foreground">
-                      {candidate.position_title}
+              <section className="flex min-w-0 items-start gap-3 p-5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-border bg-muted/40 font-heading text-sm font-medium text-foreground">
+                  {getInitials(candidate.name)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="inline-flex max-w-full border border-border bg-muted/40 px-2 py-1 text-[10px] font-sans font-semibold uppercase tracking-wider text-foreground">
+                      <span className="truncate">
+                        {candidate.position_title}
+                      </span>
                     </span>
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => handleRemoveCandidate(candidate.id)}
                         disabled={deletingId === candidate.id}
-                        className="p-1.5 text-muted-foreground hover:text-status-rejected border border-transparent hover:border-border transition-colors cursor-pointer disabled:opacity-50"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-muted-foreground transition-colors hover:border-border hover:text-status-rejected focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand disabled:opacity-50"
                         title="Remove candidate"
                         aria-label={`Remove ${candidate.name}`}
                       >
@@ -364,26 +381,24 @@ export function CandidatesClient({
                       </button>
                     )}
                   </div>
-                </div>
-
-                <div>
-                  <h3 className="text-base sm:text-lg font-heading font-semibold text-foreground">
+                  <h3 className="mt-2 break-words font-heading text-base font-medium leading-tight text-foreground">
                     {candidate.name}
                   </h3>
-                  <p className="text-xs text-muted-foreground font-sans mt-0.5">
+                  <p className="mt-1 break-words text-xs text-muted-foreground">
                     {candidate.department}
                   </p>
                 </div>
+              </section>
 
-                <p className="text-xs text-muted-foreground font-sans line-clamp-3 leading-relaxed">
-                  &ldquo;{candidate.manifesto}&rdquo;
+              <section className="flex-1 border-t border-border px-5 py-4">
+                <h4 className="mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Manifesto
+                </h4>
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
+                  {getManifestoPreview(candidate.manifesto)}
                 </p>
-              </div>
-
-              <div className="px-6 py-3 border-t border-border/60 bg-muted/10 text-[11px] font-sans text-muted-foreground truncate">
-                {candidate.email}
-              </div>
-            </div>
+              </section>
+            </article>
           ))}
         </div>
       )}

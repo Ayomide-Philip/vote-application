@@ -104,7 +104,9 @@ export function CandidateRequestsClient({
                     {application.name}
                   </h2>
                   <p className="text-xs text-muted-foreground">
-                    {application.email} · {application.department}
+                    {application.email
+                      ? `${application.email} · ${application.department}`
+                      : application.department}
                   </p>
                 </div>
                 <p className="text-xs text-muted-foreground">
