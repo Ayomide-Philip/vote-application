@@ -16,6 +16,7 @@ export interface ElectionNavItem {
   icon: ComponentType<{ size?: number; className?: string }>;
   exact?: boolean;
   adminOnly?: boolean;
+  nonAdminOnly?: boolean;
 }
 
 export function getElectionNavItems(
@@ -43,6 +44,13 @@ export function getElectionNavItems(
       icon: UserIcon,
     },
     {
+      label: "My Candidacy",
+      href: `${basePath}/candidate`,
+      icon: CheckListIcon,
+      exact: true,
+      nonAdminOnly: true,
+    },
+    {
       label: "Ballot",
       href: `${basePath}/ballot`,
       icon: Ticket01Icon,
@@ -65,5 +73,8 @@ export function getElectionNavItems(
     },
   ];
 
-  return items.filter((item) => !item.adminOnly || isAdmin);
+  return items.filter(
+    (item) =>
+      (!item.adminOnly || isAdmin) && (!item.nonAdminOnly || !isAdmin),
+  );
 }

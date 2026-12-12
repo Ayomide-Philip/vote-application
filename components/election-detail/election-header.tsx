@@ -13,6 +13,7 @@ interface ElectionHeaderProps {
 const SECTION_LABELS: Record<string, string> = {
   positions: "Positions",
   candidates: "Candidates",
+  candidate: "My Candidacy",
   requests: "Candidate Requests",
   ballot: "Ballot",
   voters: "Voters",
