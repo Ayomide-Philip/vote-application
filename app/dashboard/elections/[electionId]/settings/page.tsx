@@ -30,10 +30,10 @@ async function SettingsContent({ params }: SettingsPageProps) {
       ])
     : [null, null];
 
-  if (roleAndStatus?.role !== "admin" || !election) {
+  if (!roleAndStatus?.role || !election) {
     return (
       <div className="border border-border bg-card p-8 text-center text-xs font-sans text-muted-foreground">
-        Only election administrators can manage election settings.
+        Election settings are unavailable.
       </div>
     );
   }
@@ -45,7 +45,7 @@ async function SettingsContent({ params }: SettingsPageProps) {
           Settings
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground font-sans mt-1">
-          Ballot configuration and eligibility access rules.
+          View ballot configuration and eligibility access rules.
         </p>
       </div>
 

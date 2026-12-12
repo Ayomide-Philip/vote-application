@@ -107,6 +107,7 @@ export const DELETE = auth(async (req, { params }) => {
     }
 
     revalidateTag(`election-candidates-${electionId}`, { expire: 0 });
+    revalidateTag(`election-positions-${electionId}`, { expire: 0 });
     revalidateTag(
       `user-election-role-status-${electionId}-${deletedRows[0].user_id}`,
       { expire: 0 },

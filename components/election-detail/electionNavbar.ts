@@ -62,7 +62,6 @@ export function getElectionNavItems(
       label: "Settings",
       href: `${basePath}/settings`,
       icon: Settings02Icon,
-      adminOnly: true,
     },
   ];
 
