@@ -252,9 +252,9 @@ export function ElectionSettingsClient({
               Access
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Everyone joins with the election code and must meet the eligibility
-              rule. Public joins are approved automatically; private join
-              requests need admin approval.
+              Everyone joins with the election code and must meet the
+              eligibility rule. Public joins are approved automatically; private
+              join requests need admin approval.
             </p>
           </div>
           <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
