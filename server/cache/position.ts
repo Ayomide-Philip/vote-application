@@ -31,5 +31,13 @@ export const getCachedPositions = async (
     electionId?.trim(),
   ]);
 
-  return rows;
+  return rows.map((row) => ({
+    ...row,
+    application_start_time: row.application_start_time
+      ? new Date(row.application_start_time).toISOString()
+      : null,
+    application_end_time: row.application_end_time
+      ? new Date(row.application_end_time).toISOString()
+      : null,
+  }));
 };
