@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
 import {
@@ -62,11 +63,6 @@ export function CandidatesClient({
   const [isApprovedVoter, setIsApprovedVoter] = useState(false);
   const [selectedPosition, setSelectedPosition] = useState("All");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isApplicationFormOpen, setIsApplicationFormOpen] = useState(false);
-  const [applicationPositionId, setApplicationPositionId] = useState("");
-  const [applicationDepartment, setApplicationDepartment] = useState("");
-  const [applicationManifesto, setApplicationManifesto] = useState("");
-  const [isSubmittingApplication, setIsSubmittingApplication] = useState(false);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
@@ -100,7 +96,6 @@ export function CandidatesClient({
           Array.isArray(json.openPositions) ? json.openPositions : [],
         );
         setIsApprovedVoter(json.isApprovedVoter === true);
-        setApplicationPositionId(json.openPositions?.[0]?.id ?? "");
       } catch (error) {
         if (!cancelled) {
           gooeyToast.error(
@@ -147,6 +142,13 @@ export function CandidatesClient({
     "All",
     ...Array.from(new Set(positions.map((p) => p.title))),
   ];
+  const canApply =
+    applicationDataLoaded &&
+    !isAdmin &&
+    isApprovedVoter &&
+    openPositions.length > 0 &&
+    application?.status !== "pending" &&
+    application?.status !== "approved";
 
   const filtered =
     selectedPosition === "All"
@@ -217,47 +219,6 @@ export function CandidatesClient({
       gooeyToast.error("Network error while deleting candidate.");
     } finally {
       setDeletingId(null);
-    }
-  };
-
-  const handleSubmitApplication = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
-    event.preventDefault();
-    if (isSubmittingApplication) return;
-
-    setIsSubmittingApplication(true);
-    try {
-      const res = await fetch(
-        `/api/election/${encodeURIComponent(electionId)}/candidates/applications`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            position_id: applicationPositionId,
-            department: applicationDepartment.trim(),
-            manifesto: applicationManifesto.trim(),
-          }),
-        },
-      );
-
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        gooeyToast.error(
-          json.error || "Unable to submit candidate application.",
-        );
-        return;
-      }
-
-      setApplication(json.application ?? null);
-      setIsApplicationFormOpen(false);
-      setApplicationDepartment("");
-      setApplicationManifesto("");
-      gooeyToast.success(json.message || "Application submitted for review.");
-    } catch {
-      gooeyToast.error("Network error while submitting your application.");
-    } finally {
-      setIsSubmittingApplication(false);
     }
   };
 
@@ -333,151 +294,15 @@ export function CandidatesClient({
             <span>Add Candidate</span>
           </button>
         )}
+        {canApply && (
+          <Link
+            href={`/dashboard/elections/${encodeURIComponent(electionId)}/candidates/apply`}
+            className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center cursor-pointer shrink-0"
+          >
+            Apply for a position
+          </Link>
+        )}
       </div>
-
-      {!isAdmin && (
-        <section className="border border-border bg-card p-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-heading font-semibold text-foreground">
-                Apply to be a candidate
-              </h2>
-              <p className="mt-1 text-xs font-sans text-muted-foreground">
-                Applications are available only for positions accepting requests
-                now.
-              </p>
-            </div>
-            {isApprovedVoter &&
-              application?.status !== "pending" &&
-              application?.status !== "approved" &&
-              openPositions.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsApplicationFormOpen((open) => !open)}
-                  className="btn btn-primary h-9 px-4 text-xs font-bold cursor-pointer shrink-0"
-                >
-                  {isApplicationFormOpen ? "Close application" : "Apply"}
-                </button>
-              )}
-          </div>
-
-          {application?.status === "pending" && (
-            <p className="border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
-              Your application for {application.position_title} is awaiting
-              administrator review.
-            </p>
-          )}
-          {application?.status === "approved" && (
-            <p className="border border-status-confirmed/30 bg-status-confirmed/10 px-3 py-2 text-xs text-status-confirmed">
-              Your application for {application.position_title} was approved.
-            </p>
-          )}
-          {application?.status === "rejected" && (
-            <p className="border border-status-rejected/30 bg-status-rejected/10 px-3 py-2 text-xs text-status-rejected">
-              Your application for {application.position_title} was rejected.
-              You may apply again while another application window is open.
-            </p>
-          )}
-          {!applicationDataLoaded && (
-            <p className="text-xs text-muted-foreground">
-              Checking application availability...
-            </p>
-          )}
-          {applicationDataLoaded && !isApprovedVoter && (
-            <p className="text-xs text-muted-foreground">
-              You must be an approved voter to apply for a candidate position.
-            </p>
-          )}
-          {applicationDataLoaded &&
-            isApprovedVoter &&
-            !application &&
-            openPositions.length === 0 && (
-              <p className="text-xs text-muted-foreground">
-                There are no positions accepting applications right now.
-              </p>
-            )}
-
-          {isApplicationFormOpen && (
-            <form
-              onSubmit={handleSubmitApplication}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-border pt-4"
-            >
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="candidate-application-position"
-                  className="block text-xs font-sans font-medium text-foreground"
-                >
-                  Position
-                </label>
-                <select
-                  id="candidate-application-position"
-                  value={applicationPositionId}
-                  onChange={(event) =>
-                    setApplicationPositionId(event.target.value)
-                  }
-                  className="text-input h-10 w-full bg-card text-xs font-sans"
-                  disabled={isSubmittingApplication}
-                  required
-                >
-                  {openPositions.map((position) => (
-                    <option key={position.id} value={position.id}>
-                      {position.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="candidate-application-department"
-                  className="block text-xs font-sans font-medium text-foreground"
-                >
-                  Department / Unit
-                </label>
-                <input
-                  id="candidate-application-department"
-                  value={applicationDepartment}
-                  onChange={(event) =>
-                    setApplicationDepartment(event.target.value)
-                  }
-                  className="text-input h-10 w-full text-xs font-sans"
-                  disabled={isSubmittingApplication}
-                  required
-                />
-              </div>
-              <div className="space-y-1.5 sm:col-span-2">
-                <label
-                  htmlFor="candidate-application-manifesto"
-                  className="block text-xs font-sans font-medium text-foreground"
-                >
-                  Manifesto
-                </label>
-                <textarea
-                  id="candidate-application-manifesto"
-                  value={applicationManifesto}
-                  onChange={(event) =>
-                    setApplicationManifesto(event.target.value)
-                  }
-                  rows={4}
-                  className="text-input w-full resize-y p-3 text-xs font-sans"
-                  disabled={isSubmittingApplication}
-                  required
-                />
-              </div>
-              <div className="flex justify-end sm:col-span-2">
-                <button
-                  type="submit"
-                  disabled={isSubmittingApplication || !applicationPositionId}
-                  className="btn btn-primary h-9 px-4 text-xs font-bold cursor-pointer disabled:opacity-50"
-                >
-                  {isSubmittingApplication
-                    ? "Submitting..."
-                    : "Submit application"}
-                </button>
-              </div>
-            </form>
-          )}
-        </section>
-      )}
 
       {isAdmin && pendingApplications.length > 0 && (
         <section className="border border-border bg-card">
