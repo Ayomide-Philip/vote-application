@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS voters (
     election_id uuid NOT NULL REFERENCES elections (id) ON DELETE CASCADE,
     user_id uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    has_voted BOOLEAN NOT NULL DEFAULT false,
     joined_at TIMESTAMPTZ DEFAULT NOW (),
     updated_at TIMESTAMPTZ DEFAULT NOW (),
     UNIQUE (election_id, user_id)

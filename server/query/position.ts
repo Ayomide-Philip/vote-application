@@ -5,11 +5,12 @@ export const CREATE_POSITION_QUERY = `
     description,
     display_order,
     mode,
+    max_selections,
     allow_applications,
     application_start_time,
     application_end_time
   )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
     RETURNING
       id,
       election_id,
@@ -17,6 +18,7 @@ export const CREATE_POSITION_QUERY = `
       description,
       display_order,
       mode,
+      max_selections,
       allow_applications,
       application_start_time,
       application_end_time
@@ -30,6 +32,7 @@ export const GET_ALL_POSITIONS_QUERY = `
     p.description,
     p.display_order,
     p.mode,
+    p.max_selections,
     p.allow_applications,
     p.application_start_time,
     p.application_end_time,

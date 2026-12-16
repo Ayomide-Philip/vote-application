@@ -1,0 +1,2 @@
+ALTER TABLE voters
+ADD COLUMN IF NOT EXISTS has_voted boolean NOT NULL DEFAULT false;

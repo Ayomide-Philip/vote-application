@@ -75,7 +75,8 @@ export interface PositionItem {
   title: string;
   description: string;
   display_order: number;
-  mode?: "single" | "multiple";
+  mode: "single" | "multiple";
+  max_selections: number;
   total_candidate: number;
   allow_applications: boolean;
   application_start_time: string | null;

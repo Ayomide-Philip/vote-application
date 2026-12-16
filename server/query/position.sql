@@ -7,6 +7,17 @@ create table positions (
     description varchar(255) not null default '',
     display_order integer not null default 0,
     mode varchar(20) not null default 'single' check (mode in ('single', 'multiple')),
+    max_selections integer not null default 1,
+    constraint positions_selection_limit_check check (
+        (
+            mode = 'single'
+            and max_selections = 1
+        )
+        or (
+            mode = 'multiple'
+            and max_selections >= 2
+        )
+    ),
     allow_applications boolean not null default false,
     application_start_time timestamptz,
     application_end_time timestamptz,
@@ -34,3 +45,5 @@ create table positions (
 create unique index positions_election_id_title_idx on positions (election_id, lower(title));
 
 create index positions_election_id_display_order_idx on positions (election_id, display_order);
+
+create unique index positions_id_election_id_uidx on positions (id, election_id);
