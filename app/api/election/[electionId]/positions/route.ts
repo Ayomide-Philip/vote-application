@@ -45,6 +45,12 @@ export const POST = auth(async (req, { params }) => {
   const description =
     typeof body?.description === "string" ? body.description.trim() : "";
   const mode = typeof body?.mode === "string" ? body.mode.trim() : "";
+  const maxSelections =
+    mode === "single"
+      ? 1
+      : Number.isInteger(body?.max_selections)
+        ? body.max_selections
+        : null;
   const allowApplications = body?.allow_applications ?? false;
   const applicationStartValue = body?.application_start_time;
   const applicationEndValue = body?.application_end_time;
@@ -90,6 +96,20 @@ export const POST = auth(async (req, { params }) => {
       {
         status: 400,
       },
+    );
+  }
+
+  if (
+    maxSelections === null ||
+    (mode === "single" && maxSelections !== 1) ||
+    (mode === "multiple" && maxSelections < 2)
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Single-choice positions allow one selection; multiple-choice positions require a limit of at least two",
+      },
+      { status: 400 },
     );
   }
 
@@ -242,6 +262,7 @@ export const POST = auth(async (req, { params }) => {
       description,
       nextOrder,
       mode,
+      maxSelections,
       allowApplications,
       applicationStartTime,
       applicationEndTime,

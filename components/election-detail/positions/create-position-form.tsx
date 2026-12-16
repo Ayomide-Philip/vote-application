@@ -24,6 +24,7 @@ export function CreatePositionForm({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [mode, setMode] = useState<"single" | "multiple">("single");
+  const [maxSelections, setMaxSelections] = useState(2);
   const [allowApplications, setAllowApplications] = useState(false);
   const [applicationStartTime, setApplicationStartTime] = useState("");
   const [applicationEndTime, setApplicationEndTime] = useState("");
@@ -99,6 +100,7 @@ export function CreatePositionForm({
             title: cleanTitle,
             description: cleanDescription,
             mode,
+            max_selections: mode === "single" ? 1 : maxSelections,
             allow_applications: allowApplications,
             application_start_time: applicationStartIso,
             application_end_time: applicationEndIso,
@@ -204,6 +206,37 @@ export function CreatePositionForm({
             ))}
           </div>
         </fieldset>
+
+        {mode === "single" ? (
+          <p className="text-xs text-muted-foreground">
+            Voters can select one candidate for this position.
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            <label
+              htmlFor="position-max-selections"
+              className="block text-xs font-sans font-medium text-foreground"
+            >
+              Maximum candidates each voter can select
+            </label>
+            <input
+              id="position-max-selections"
+              type="number"
+              min={2}
+              step={1}
+              value={maxSelections}
+              onChange={(event) =>
+                setMaxSelections(Number(event.target.value))
+              }
+              className="text-input h-10 w-full text-xs font-sans sm:max-w-48"
+              disabled={isSubmitting}
+              required
+            />
+            <p className="text-[11px] font-sans text-muted-foreground">
+              Choose at least two. Voters may choose up to this number.
+            </p>
+          </div>
+        )}
 
         <div className="space-y-4 border-t border-border pt-5">
           <label className="flex items-start gap-3 cursor-pointer">

@@ -14,6 +14,7 @@ interface AddPositionModalProps {
     title: string;
     description: string;
     mode: PositionMode;
+    max_selections: number;
   }) => Promise<boolean>;
 }
 
@@ -26,6 +27,7 @@ export function AddPositionModal({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [mode, setMode] = useState<PositionMode>("single");
+  const [maxSelections, setMaxSelections] = useState(2);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
@@ -62,6 +64,7 @@ export function AddPositionModal({
         title: cleanTitle,
         description: cleanDescription,
         mode,
+        max_selections: mode === "single" ? 1 : maxSelections,
       });
       if (ok) {
         setTitle("");
@@ -155,6 +158,30 @@ export function AddPositionModal({
               </button>
             </div>
           </div>
+
+          {mode === "multiple" && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="modal-position-max-selections"
+                className="block text-xs font-sans font-medium text-foreground"
+              >
+                Maximum selections per voter
+              </label>
+              <input
+                id="modal-position-max-selections"
+                type="number"
+                min={2}
+                step={1}
+                value={maxSelections}
+                onChange={(event) =>
+                  setMaxSelections(Number(event.target.value))
+                }
+                className="text-input h-10 w-full text-xs font-sans"
+                disabled={isSubmitting}
+                required
+              />
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <label className="text-xs font-sans font-medium text-foreground block">

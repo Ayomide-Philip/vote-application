@@ -332,7 +332,9 @@ export function PositionsPanel({
                 </span>
                 {pos.mode && (
                   <span className="px-2 py-0.5 border border-border bg-muted/40 text-[10px] font-sans font-semibold uppercase tracking-wider text-muted-foreground">
-                    {pos.mode === "multiple" ? "Multi" : "Single"}
+                    {pos.mode === "multiple"
+                      ? `Up to ${pos.max_selections}`
+                      : "One choice"}
                   </span>
                 )}
               </div>

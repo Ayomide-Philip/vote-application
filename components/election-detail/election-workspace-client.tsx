@@ -490,6 +490,8 @@ export function ElectionWorkspaceClient({
             title,
             description: "",
             display_order: idx + 1,
+            mode: "single",
+            max_selections: 1,
             total_candidate: candidateCountsByPos[title] ?? 0,
             allow_applications: false,
             application_start_time: null,
