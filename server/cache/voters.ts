@@ -26,19 +26,12 @@ export const getCachedVoters = async (
 
   cacheTag(`election-voters-${electionId?.trim()}`);
 
-  const { rowCount } = await pool.query(GET_USER_STATUS_AND_ROLE_QUERY, [
+  const { rows: roleRows } = await pool.query(GET_USER_STATUS_AND_ROLE_QUERY, [
     userId?.trim(),
     electionId?.trim(),
   ]);
 
-  if (rowCount === 0) return null;
-
-  const { rows: roleAndStatus } = await pool.query(
-    GET_USER_STATUS_AND_ROLE_QUERY,
-    [userId?.trim(), electionId?.trim()],
-  );
-
-  if (roleAndStatus[0].role !== "admin") return null;
+  if (roleRows[0]?.role !== "admin") return null;
 
   const { rows } = await pool.query(GET_VOTERS_IN_ELECTIONS, [
     electionId?.trim(),

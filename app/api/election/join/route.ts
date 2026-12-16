@@ -172,6 +172,7 @@ export const POST = auth(async (req) => {
     revalidateTag(`user-election-${userId}-${election.id}`, {
       expire: 0,
     });
+    revalidateTag(`election-voters-${election.id}`, { expire: 0 });
 
     return NextResponse.json(
       {

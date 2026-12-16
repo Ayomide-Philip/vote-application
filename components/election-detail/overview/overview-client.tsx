@@ -1,6 +1,7 @@
 import type {
   CachedElectionCandidate,
   CachedElectionDetails,
+  ElectionRole,
   PositionItem,
 } from "@/server/types/election.types";
 import { OverviewHeader } from "./overview-header";
@@ -12,6 +13,8 @@ interface OverviewClientProps {
   election: CachedElectionDetails;
   positions: PositionItem[];
   candidates: CachedElectionCandidate[];
+  voters: number;
+  role: ElectionRole;
 }
 
 export function OverviewClient({
@@ -19,6 +22,8 @@ export function OverviewClient({
   election,
   positions,
   candidates,
+  voters,
+  role,
 }: OverviewClientProps) {
   const basePath = `/dashboard/elections/${encodeURIComponent(electionId)}`;
 
@@ -29,6 +34,8 @@ export function OverviewClient({
         basePath={basePath}
         totalPositions={positions.length}
         totalCandidates={candidates.length}
+        totalVoters={voters}
+        role={role}
       />
       <OverviewPreviews
         basePath={basePath}
