@@ -17,15 +17,15 @@ const PLATFORM_LINKS: FooterLink[] = [
 
 const LEGAL_LINKS: FooterLink[] = [
   { label: "Voter Anonymity Protocol", href: "/#guarantees" },
-  { label: "Audit Receipt Verification", href: "/#how-it-works" },
+  { label: "Audit Receipt Verification", href: "/verify" },
   { label: "Campus Domain Policy", href: "/#guarantees" },
   { label: "Institutional Security", href: "/#guarantees" },
 ];
 
 const VERIFICATION_LINKS: FooterLink[] = [
   { label: "Official Design System", href: "/design.html", external: true },
-  { label: "Audited Ledger Specification", href: "/#how-it-works" },
-  { label: "Receipt Cryptographic Seal", href: "/#how-it-works" },
+  { label: "Verify a Receipt", href: "/verify" },
+  { label: "Receipt Verification", href: "/verify" },
 ];
 
 export function Footer() {

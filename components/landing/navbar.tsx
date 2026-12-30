@@ -19,6 +19,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "How It Works", href: "/#how-it-works" },
   { label: "Guarantees", href: "/#guarantees" },
   { label: "FAQ", href: "/#faq" },
+  { label: "Verify", href: "/verify" },
 ];
 
 export function Navbar() {
@@ -35,7 +36,6 @@ export function Navbar() {
           ballot<span className="text-brand">.</span>
         </Link>
 
-        {/* Center: True Symmetrical Center Navigation */}
         <nav className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
           {NAV_ITEMS.map((item) => {
             const isExternal = item.external || item.href.startsWith("http");
@@ -64,12 +64,14 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-3 z-10">
           <ThemeToggle />
 
-          <Link href="/login" className="btn btn-primary h-8 px-3.5 text-[11px]">
+          <Link
+            href="/login"
+            className="btn btn-primary h-8 px-3.5 text-[11px]"
+          >
             Sign In
           </Link>
         </div>
 
-        {/* Mobile Header Controls: ThemeToggle + Hamburger */}
         <div className="flex md:hidden items-center gap-2">
           <ThemeToggle />
 

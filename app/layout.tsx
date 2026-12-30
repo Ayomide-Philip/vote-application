@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ToastProvider } from "@/components/toast-provider";
+import { AppSessionProvider } from "@/components/session-provider";
 import "./globals.css";
 
 const satoshi = localFont({
@@ -58,7 +59,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <AppSessionProvider>{children}</AppSessionProvider>
           <ToastProvider />
         </ThemeProvider>
       </body>
