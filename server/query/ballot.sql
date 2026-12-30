@@ -6,8 +6,13 @@ CREATE TABLE IF NOT EXISTS ballots (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid (),
     election_id uuid NOT NULL REFERENCES elections (id) ON DELETE CASCADE,
     cast_at timestamptz NOT NULL DEFAULT now (),
+    receipt_hash CHAR(64),
     UNIQUE (id, election_id)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS ballots_receipt_hash_uidx ON ballots (receipt_hash)
+WHERE
+    receipt_hash IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS ballot_selections (
     ballot_id uuid NOT NULL,

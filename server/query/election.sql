@@ -11,6 +11,9 @@ create table if not exists elections (
     start_time TIMESTAMPTZ NOT NULL,
     end_time TIMESTAMPTZ NOT NULL,
     election_type VARCHAR(10) NOT NULL CHECK (election_type IN ('private', 'public')),
+    results_visibility VARCHAR(20) NOT NULL DEFAULT 'POST_ELECTION' CHECK (
+        results_visibility IN ('REAL_TIME', 'POST_ELECTION')
+    ),
     sample_email VARCHAR(255) NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW (),
     updated_at TIMESTAMPTZ DEFAULT NOW ()
