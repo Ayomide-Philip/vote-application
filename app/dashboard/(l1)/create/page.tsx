@@ -24,6 +24,9 @@ export default function CreateElectionPage() {
   const [electionType, setElectionType] = useState<"private" | "public">(
     "public",
   );
+  const [resultsVisibility, setResultsVisibility] = useState<
+    "REAL_TIME" | "POST_ELECTION"
+  >("POST_ELECTION");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
 
@@ -113,6 +116,7 @@ export default function CreateElectionPage() {
           start_time: new Date(startTime).toISOString(),
           end_time: new Date(endTime).toISOString(),
           election_type: electionType,
+          results_visibility: resultsVisibility,
           sample_email: sampleEmail.trim().toLowerCase(),
         }),
       });
@@ -194,6 +198,8 @@ export default function CreateElectionPage() {
             onAccessionCodeChange={setAccessionCode}
             electionType={electionType}
             onElectionTypeChange={setElectionType}
+            resultsVisibility={resultsVisibility}
+            onResultsVisibilityChange={setResultsVisibility}
             domainLabel={domainLabel}
             startTime={startTime}
             endTime={endTime}

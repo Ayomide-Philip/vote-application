@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { ElectionNotFound } from "@/components/election-detail";
+import { ResultsCountdown } from "@/components/election-detail/results-countdown";
 import { getCachedUserElectionRoleAndStatus } from "@/server/cache/election";
 import pool from "@/server/config/db";
 import { GET_ELECTION_RESULTS_QUERY } from "@/server/query/votes";
@@ -16,6 +17,7 @@ interface ElectionRow {
   election_title: string;
   end_time: Date | string;
   current_time: Date | string;
+  results_visibility: "REAL_TIME" | "POST_ELECTION";
 }
 
 interface ElectionResultRow {
@@ -60,7 +62,8 @@ async function ElectionResultsContent({ params }: ElectionResultsPageProps) {
     `SELECT
        title AS election_title,
        end_time,
-       CURRENT_TIMESTAMP AS current_time
+       results_visibility,
+       clock_timestamp() AS current_time
      FROM elections
      WHERE id = $1`,
     [id],
@@ -70,7 +73,10 @@ async function ElectionResultsContent({ params }: ElectionResultsPageProps) {
   const election = electionResult.rows[0];
   const endTime = new Date(election.end_time);
   const now = new Date(election.current_time);
-  if (now < endTime) {
+  const isAdmin = roleAndStatus.role === "admin";
+  const isLive = now < endTime;
+
+  if (isLive && !isAdmin && election.results_visibility !== "REAL_TIME") {
     return (
       <div className="space-y-6 text-left">
         <header className="border-b-2 border-border pb-5">
@@ -81,9 +87,7 @@ async function ElectionResultsContent({ params }: ElectionResultsPageProps) {
             Results will be available after voting ends.
           </p>
         </header>
-        <p className="border border-border bg-card p-5 text-sm text-muted-foreground">
-          Voting closes {endTime.toLocaleString()}.
-        </p>
+        <ResultsCountdown endTime={endTime.toISOString()} />
       </div>
     );
   }
@@ -129,7 +133,7 @@ async function ElectionResultsContent({ params }: ElectionResultsPageProps) {
           Election results
         </h1>
         <p className="mt-1 wrap-break-word text-xs text-muted-foreground sm:text-sm">
-          {election.election_title} · Final tally
+          {election.election_title} · {isLive ? "Live tally" : "Final tally"}
         </p>
       </header>
 
