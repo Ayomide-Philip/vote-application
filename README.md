@@ -1,40 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ballot
 
-## Getting Started
+Institutional online voting platform for schools, universities, and organizations. Voters sign in with an institutional email, cast a secret ballot, and receive a one-time receipt code that can be checked publicly without revealing their identity or choices.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS 4 (dark/light, "Obsidian & Electric Amber" design system in `app/globals.css`)
+- PostgreSQL via `pg`, NextAuth v5 (JWT sessions), `bcrypt`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Getting started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requirements: Node.js, PostgreSQL.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install dependencies:
 
-## Learn More
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Create `.env.local`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```env
+   DATABASE_URL=postgresql://user:password@localhost:5432/voteapplication
+   AUTH_SECRET=your-random-secret
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Create the database schema by running the SQL files in `server/query/` in this order:
 
-## Deploy on Vercel
+   ```bash
+   psql postgresql://user:password@localhost:5432/postgres -f server/query/createdb.sql   # only if the DB does not exist yet
+   psql "$DATABASE_URL" -f server/query/user.sql
+   psql "$DATABASE_URL" -f server/query/election.sql
+   psql "$DATABASE_URL" -f server/query/position.sql
+   psql "$DATABASE_URL" -f server/query/candidate.sql
+   psql "$DATABASE_URL" -f server/query/voters.sql
+   psql "$DATABASE_URL" -f server/query/ballot.sql
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   The table scripts drop and recreate their tables, so use them on a fresh or reset database only.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Start the dev server:
 
-## Database updates
+   ```bash
+   npm run dev
+   ```
 
-For an existing database, run `server/query/position-applications-migration.sql` and `server/query/candidate-status-migration.sql` before using position application or candidate approval features. Run `server/query/voting-migration.sql` before enabling configured selection limits and real voting; it includes both the anonymous ballot schema and the `voters.has_voted` participation flag. The standalone `server/query/ballot.sql` and `server/query/voter-vote-status.sql` contain those two parts separately and are already included in the combined migration. For a fresh schema, `server/query/voters.sql` also defines `has_voted`. The `server/query/position.sql`, `server/query/candidate.sql`, and `server/query/voters.sql` files are destructive setup scripts and should not be run as existing-database migrations.
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Database tables
+
+| Table | Purpose |
+|---|---|
+| `users` | Accounts, password hashes, institutional domain |
+| `elections` | Election config, code, domain patterns, schedule, `results_visibility` (`REAL_TIME` / `POST_ELECTION`) |
+| `positions` | Offices, single/multiple choice limits, candidate application windows |
+| `candidates` | Candidates per position, manifesto, approval `status` |
+| `voters` | Election membership, approval `status`, `has_voted`, `voted_at` |
+| `ballots` | One anonymous ballot per vote, `cast_at`, SHA-256 `receipt_hash` |
+| `ballot_selections` | Candidate choices per ballot |
+
+Only `voters` links a user to an election; `ballots` and `ballot_selections` carry no `user_id`. The 16-character receipt code is shown once on submission and only its hash is stored.
+
+## Main routes
+
+- `/` — landing page; `/verify` — public receipt verification (no login)
+- `/login`, `/register` — authentication
+- `/dashboard` — stats and election list; `/dashboard/create` — election wizard
+- `/dashboard/created`, `/dashboard/joined` — elections by role
+- `/dashboard/elections/[electionId]/*` — ballot, positions, candidates, voters, settings, results
+- `/dashboard/history`, `/dashboard/analytics`, `/dashboard/settings` — voting history, turnout, account settings
+
+## Scripts
+
+`npm run dev`, `npm run build`, `npm run start`, `npm run lint`.
+
+Product requirements, design system, and copy specs live in `docs/prd.md`, `design.md`, and `textcopy.md`.
