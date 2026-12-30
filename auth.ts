@@ -70,7 +70,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
         token.email = user.email;
@@ -79,6 +79,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.isVerified = (user as { isVerified?: boolean })
           .isVerified as boolean;
         token.picture = (user as { image?: string }).image as string;
+      }
+      if (trigger === "update" && session) {
+        const updates = session as { name?: unknown; image?: unknown };
+        if (typeof updates.name === "string") {
+          token.name = updates.name;
+        }
+        if (typeof updates.image === "string") {
+          token.picture = updates.image;
+        }
       }
       return token;
     },
