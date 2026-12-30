@@ -120,6 +120,7 @@ export const POST = auth(async (req) => {
     start_time,
     end_time,
     election_type,
+    results_visibility,
     sample_email,
   } = body as Record<string, unknown>;
 
@@ -224,6 +225,22 @@ export const POST = auth(async (req) => {
     );
   }
 
+  const cleanedResultsVisibility =
+    typeof results_visibility === "string"
+      ? results_visibility.trim().toUpperCase()
+      : "POST_ELECTION";
+  if (
+    cleanedResultsVisibility !== "REAL_TIME" &&
+    cleanedResultsVisibility !== "POST_ELECTION"
+  ) {
+    return NextResponse.json(
+      {
+        error: "Results visibility must be either REAL_TIME or POST_ELECTION",
+      },
+      { status: 400 },
+    );
+  }
+
   if (trimmedSample.length > 255 || !EMAIL_REGEX.test(trimmedSample)) {
     return NextResponse.json(
       {
@@ -325,7 +342,7 @@ export const POST = auth(async (req) => {
     }
 
     const newElection = await pool.query(
-      "INSERT INTO elections (creator_id, title,description, election_code, allowed_domain_patterns, domain_label, start_time, end_time, election_type ,sample_email) VALUES($1, $2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id",
+      "INSERT INTO elections (creator_id, title,description, election_code, allowed_domain_patterns, domain_label, start_time, end_time, election_type, results_visibility, sample_email) VALUES($1, $2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id",
       [
         userId,
         trimmedTitle,
@@ -336,6 +353,7 @@ export const POST = auth(async (req) => {
         start_time,
         end_time,
         trimmedType,
+        cleanedResultsVisibility,
         trimmedSample,
       ],
     );
