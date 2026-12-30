@@ -1,3 +1,7 @@
+DROP TABLE IF EXISTS ballot_selections CASCADE;
+
+DROP TABLE IF EXISTS ballots CASCADE;
+
 CREATE UNIQUE INDEX IF NOT EXISTS positions_id_election_id_uidx ON positions (id, election_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS candidates_id_election_position_uidx ON candidates (id, election_id, position_id);
