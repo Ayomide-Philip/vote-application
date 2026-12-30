@@ -57,6 +57,10 @@ export function ElectionSettingsClient({
   );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [resultsVisibility, setResultsVisibility] = useState<
+    "REAL_TIME" | "POST_ELECTION"
+  >(election.results_visibility ?? "POST_ELECTION");
+  const [isSavingVisibility, setIsSavingVisibility] = useState(false);
 
   const initialStartTime = toLocalDateTimeInput(election.start_time);
   const initialEndTime = toLocalDateTimeInput(election.end_time);
@@ -152,6 +156,34 @@ export function ElectionSettingsClient({
       gooeyToast.error(message);
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleVisibilitySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (role !== "admin" || isSavingVisibility) return;
+    setIsSavingVisibility(true);
+
+    try {
+      const response = await fetch(
+        `/api/election/${encodeURIComponent(election.election_id)}/results-visibility`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ results_visibility: resultsVisibility }),
+        },
+      );
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        gooeyToast.error(result.error || "Unable to update results visibility.");
+        return;
+      }
+      gooeyToast.success(result.message || "Results visibility updated.");
+      router.refresh();
+    } catch {
+      gooeyToast.error("Network error while updating results visibility.");
+    } finally {
+      setIsSavingVisibility(false);
     }
   };
 
@@ -403,6 +435,69 @@ export function ElectionSettingsClient({
           </div>
         )}
       </form>
+
+      <section className="border border-border bg-card">
+        <div className="border-b border-border px-5 py-4 sm:px-6">
+          <h2 className="font-heading text-base font-medium text-foreground">
+            Results visibility
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Choose whether participants can see tallies while voting is open.
+            Administrators can always view live results.
+          </p>
+        </div>
+        <form
+          onSubmit={handleVisibilitySubmit}
+          className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:p-6"
+        >
+          <div className="space-y-1.5 flex-1">
+            <label
+              htmlFor="election-results-visibility"
+              className="block text-xs font-medium text-foreground"
+            >
+              Tally access
+            </label>
+            {role === "admin" ? (
+              <select
+                id="election-results-visibility"
+                value={resultsVisibility}
+                onChange={(event) =>
+                  setResultsVisibility(
+                    event.target.value as "REAL_TIME" | "POST_ELECTION",
+                  )
+                }
+                className="text-input h-10 w-full bg-card text-sm"
+              >
+                <option value="POST_ELECTION">Reveal after voting ends</option>
+                <option value="REAL_TIME">Live tallies during voting</option>
+              </select>
+            ) : (
+              <input
+                id="election-results-visibility"
+                value={
+                  (election.results_visibility ?? "POST_ELECTION") === "REAL_TIME"
+                    ? "Live tallies during voting"
+                    : "Reveal after voting ends"
+                }
+                readOnly
+                className="text-input h-10 w-full bg-muted/40 text-sm"
+              />
+            )}
+          </div>
+          {role === "admin" && (
+            <button
+              type="submit"
+              disabled={
+                isSavingVisibility ||
+                resultsVisibility === (election.results_visibility ?? "POST_ELECTION")
+              }
+              className="btn btn-secondary h-10 px-4 text-xs font-medium disabled:opacity-50"
+            >
+              {isSavingVisibility ? "Saving..." : "Save visibility"}
+            </button>
+          )}
+        </form>
+      </section>
 
       <p className="border-t border-border pt-4 text-xs text-muted-foreground">
         Created {formatDate(election.created_at)}

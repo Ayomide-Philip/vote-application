@@ -9,6 +9,8 @@ interface StepCandidatesReviewProps {
   onAccessionCodeChange: (val: string) => void;
   electionType: "public" | "private";
   onElectionTypeChange: (val: "private" | "public") => void;
+  resultsVisibility: "REAL_TIME" | "POST_ELECTION";
+  onResultsVisibilityChange: (val: "REAL_TIME" | "POST_ELECTION") => void;
   domainLabel: string;
   startTime: string;
   endTime: string;
@@ -24,6 +26,8 @@ export function StepCandidatesReview({
   onAccessionCodeChange,
   electionType,
   onElectionTypeChange,
+  resultsVisibility,
+  onResultsVisibilityChange,
   domainLabel,
   startTime,
   endTime,
@@ -121,6 +125,47 @@ export function StepCandidatesReview({
         </div>
       </div>
 
+      <div className="space-y-2">
+        <span className="block text-xs font-bold uppercase tracking-wider font-heading text-muted-foreground mb-1.5">
+          Results Visibility
+        </span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            {
+              value: "POST_ELECTION" as const,
+              title: "After voting ends",
+              desc: "Tallies are revealed only after the voting window closes.",
+            },
+            {
+              value: "REAL_TIME" as const,
+              title: "Live tallies",
+              desc: "Participants can see the current tally while voting is open.",
+            },
+          ].map((opt) => {
+            const isActive = resultsVisibility === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => onResultsVisibilityChange(opt.value)}
+                className={`p-3.5 border text-left transition-all cursor-pointer ${
+                  isActive
+                    ? "border-brand bg-brand/5 ring-1 ring-brand"
+                    : "border-border/70 bg-muted/10 hover:border-border hover:bg-muted/30"
+                }`}
+              >
+                <span className="block text-xs font-heading font-medium text-foreground">
+                  {opt.title}
+                </span>
+                <span className="block text-[11px] font-sans text-muted-foreground mt-1 leading-snug">
+                  {opt.desc}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="border border-border bg-muted/15">
         <div className="px-4 py-3 border-b border-border/80 flex items-center justify-between gap-2 bg-muted/25">
           <h4 className="text-[11px] font-bold uppercase tracking-wider font-heading text-foreground">
@@ -171,6 +216,15 @@ export function StepCandidatesReview({
               {startTime && endTime
                 ? `${formatDate(startTime)} — ${formatDate(endTime)}`
                 : "Not set"}
+            </span>
+          </div>
+
+          <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+            <span className="text-muted-foreground shrink-0">
+              Results Visibility
+            </span>
+            <span className="font-mono text-foreground sm:text-right">
+              {resultsVisibility === "REAL_TIME" ? "Live tallies" : "After voting ends"}
             </span>
           </div>
         </div>

@@ -1,50 +1,38 @@
 "use client";
 
-import {
-  ArrowUpRight01Icon,
-  CheckListIcon,
-  CheckmarkCircle02Icon,
-  Shield01Icon,
-  Time02Icon,
-} from "hugeicons-react";
+import { ArrowUpRight01Icon } from "hugeicons-react";
 import { StatCardItem } from "./types";
 
-const DEFAULT_STATS: StatCardItem[] = [
-  {
-    label: "Total Elections",
-    value: "12",
-    pill: "+2",
-    isPositive: true,
-    icon: CheckmarkCircle02Icon,
-  },
-  {
-    label: "Total Ballots Cast",
-    value: "3,273",
-    pill: "+14%",
-    isPositive: true,
-    icon: Shield01Icon,
-  },
-  {
-    label: "Avg Turnout Rate",
-    value: "78.4%",
-    pill: "+3.2%",
-    isPositive: true,
-    icon: Time02Icon,
-  },
-  {
-    label: "Active Elections",
-    value: "09",
-    pill: "3 concluded",
-    isPositive: false,
-    icon: CheckListIcon,
-  },
-];
-
 interface DashboardStatsProps {
-  stats?: StatCardItem[];
+  stats?: StatCardItem[] | null;
 }
 
-export function DashboardStats({ stats = DEFAULT_STATS }: DashboardStatsProps) {
+const SKELETON_LABELS = [
+  "Total Elections",
+  "Total Ballots Cast",
+  "Avg Turnout Rate",
+  "Active Elections",
+];
+
+export function DashboardStats({ stats }: DashboardStatsProps) {
+  if (!stats) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {SKELETON_LABELS.map((label) => (
+          <div
+            key={label}
+            className="bg-card border border-border/80 p-5 text-left flex flex-col justify-between animate-pulse"
+          >
+            <span className="text-xs font-heading font-medium text-muted-foreground">
+              {label}
+            </span>
+            <div className="mt-5 h-8 w-20 bg-muted" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {stats.map((stat) => {

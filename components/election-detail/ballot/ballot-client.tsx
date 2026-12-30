@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
-import { CheckmarkCircle02Icon } from "hugeicons-react";
+import {
+  CheckmarkCircle02Icon,
+  Copy01Icon,
+  Shield01Icon,
+} from "hugeicons-react";
 
 interface BallotCandidate {
   id: string;
@@ -59,6 +64,8 @@ export function BallotClient({ electionId }: { electionId: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
+  const [receiptCode, setReceiptCode] = useState<string | null>(null);
+  const [copiedReceipt, setCopiedReceipt] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
@@ -167,6 +174,9 @@ export function BallotClient({ electionId }: { electionId: string }) {
           : current,
       );
       setSelections({});
+      setReceiptCode(
+        typeof result.receipt_code === "string" ? result.receipt_code : null,
+      );
       gooeyToast.success(result.message || "Your ballot was recorded.");
       router.refresh();
     } catch (error) {
@@ -248,6 +258,62 @@ export function BallotClient({ electionId }: { electionId: string }) {
               ` Voting window: ${formatDate(ballot.election.start_time)} – ${formatDate(ballot.election.end_time)}.`}
           </span>
         </div>
+      )}
+
+      {receiptCode && (
+        <section className="receipt-card border-status-confirmed/40" aria-live="polite">
+          <div className="receipt-header">
+            <span className="receipt-title flex items-center gap-2">
+              <CheckmarkCircle02Icon size={18} className="text-status-confirmed" />
+              Certified voting receipt
+            </span>
+            <span className="badge badge-confirmed">
+              <span className="badge-dot" />
+              Recorded
+            </span>
+          </div>
+
+          <p className="text-xs text-muted-foreground mb-3">
+            Save this code now. For your privacy, only its hash is stored, so it
+            cannot be shown again.
+          </p>
+
+          <div className="flex items-center justify-between gap-3 border border-border bg-muted/40 px-3 py-2.5">
+            <code className="font-mono text-base font-semibold tracking-widest text-brand">
+              {receiptCode}
+            </code>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(receiptCode);
+                  setCopiedReceipt(true);
+                  gooeyToast.success("Receipt code copied.");
+                } catch {
+                  gooeyToast.error("Unable to copy the receipt code.");
+                }
+              }}
+              className="btn btn-secondary h-8 px-3 text-[11px] flex items-center gap-1.5"
+            >
+              <Copy01Icon size={13} />
+              <span>{copiedReceipt ? "Copied" : "Copy"}</span>
+            </button>
+          </div>
+
+          <div className="mt-4 flex items-start gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+            <Shield01Icon size={15} className="mt-0.5 shrink-0 text-brand" />
+            <p>
+              Your identity is not linked to your choices.{" "}
+              <Link
+                href="/verify"
+                className="text-brand underline underline-offset-2"
+              >
+                Verify this receipt
+              </Link>{" "}
+              any time to confirm your ballot was recorded.
+            </p>
+          </div>
+        </section>
       )}
 
       {ballot.positions.length === 0 ? (
