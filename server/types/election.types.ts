@@ -28,6 +28,7 @@ export interface CachedElectionDetails {
   election_description: string | null;
   election_code: string;
   election_type: "private" | "public";
+  results_visibility: "REAL_TIME" | "POST_ELECTION";
   election_domain_label: string | null;
   start_time: string;
   end_time: string;
