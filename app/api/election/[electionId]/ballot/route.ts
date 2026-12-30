@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import pool from "@/server/config/db";
+import { generateReceiptCode, hashReceiptCode } from "@/server/lib/receipt";
 import { UUID_REGEX } from "@/server/lib/validation";
 import { GET_BALLOT_POSITIONS_QUERY } from "@/server/query/votes";
 import { NextResponse } from "next/server";
@@ -451,17 +452,21 @@ export const POST = auth(async (req, { params }: RouteContext) => {
       }
     }
 
+    const receiptCode = generateReceiptCode();
+    const receiptHash = hashReceiptCode(receiptCode);
+
     await client.query(
       `UPDATE voters
-       SET has_voted = true
+       SET has_voted = true,
+           voted_at = clock_timestamp()
        WHERE election_id = $1 AND user_id = $2 AND status = 'approved'`,
       [electionId, userId],
     );
     const ballotResult = await client.query(
-      `INSERT INTO ballots (election_id)
-       VALUES ($1)
+      `INSERT INTO ballots (election_id, receipt_hash)
+       VALUES ($1, $2)
        RETURNING id`,
-      [electionId],
+      [electionId, receiptHash],
     );
     const ballotId = ballotResult.rows[0].id as string;
 
@@ -481,7 +486,10 @@ export const POST = auth(async (req, { params }: RouteContext) => {
     transactionOpen = false;
 
     return NextResponse.json(
-      { message: "Your secret ballot was recorded" },
+      {
+        message: "Your secret ballot was recorded",
+        receipt_code: receiptCode,
+      },
       { status: 201 },
     );
   } catch (error) {
