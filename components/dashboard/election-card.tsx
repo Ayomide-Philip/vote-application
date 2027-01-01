@@ -31,7 +31,6 @@ export function ElectionCard({
   return (
     <div className="bg-card border border-border/80 hover:border-border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors text-left shadow-2xs">
       <div className="space-y-4">
-        {/* Top Bar: Status, Role & Accession Code */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-3.5 border-b border-border/60">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
             <span

@@ -65,7 +65,9 @@ export const GET = auth(async (req) => {
         pending_voters: row.pending_voters,
         turnout_rate:
           row.eligible_voters > 0
-            ? Number(((row.ballots_cast / row.eligible_voters) * 100).toFixed(1))
+            ? Number(
+                ((row.ballots_cast / row.eligible_voters) * 100).toFixed(1),
+              )
             : 0,
         concluded: now >= end,
         active: now >= start && now < end,

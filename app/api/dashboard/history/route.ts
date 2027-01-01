@@ -43,9 +43,7 @@ export const GET = auth(async (req) => {
           election_id: row.election_id,
           election_title: row.election_title,
           election_code: row.election_code,
-          voted_at: row.voted_at
-            ? new Date(row.voted_at).toISOString()
-            : null,
+          voted_at: row.voted_at ? new Date(row.voted_at).toISOString() : null,
           end_time: new Date(row.end_time).toISOString(),
           concluded: new Date(row.current_time) >= new Date(row.end_time),
           results_visible:
