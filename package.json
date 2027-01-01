@@ -33,6 +33,7 @@
     "typescript": "^5"
   },
   "allowScripts": {
-    "bcrypt@6.0.0": true
+    "bcrypt@6.0.0": true,
+    "@playwright/test@1.66.1": true
   }
 }
