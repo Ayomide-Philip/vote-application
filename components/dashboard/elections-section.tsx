@@ -3,6 +3,7 @@
 import { CheckListIcon } from "hugeicons-react";
 import { ElectionCardItem, ElectionFilter, ElectionRoleFilter } from "./types";
 import { ElectionCard } from "./election-card";
+import { EmptyState } from "./empty-state";
 
 interface ElectionsSectionProps {
   elections: ElectionCardItem[];
@@ -114,18 +115,11 @@ export function ElectionsSection({
       </div>
 
       {filteredElections.length === 0 ? (
-        <div className="bg-card border border-border p-12 text-center col-span-full">
-          <div className="w-12 h-12 mx-auto bg-muted border border-border flex items-center justify-center text-muted-foreground mb-3">
-            <CheckListIcon size={24} />
-          </div>
-          <h3 className="text-base font-heading font-medium text-foreground">
-            No elections found
-          </h3>
-          <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto font-sans">
-            There are no elections currently matching the {filter.toLowerCase()}{" "}
-            status and {roleFilter.toLowerCase()} role filter.
-          </p>
-        </div>
+        <EmptyState
+          icon={<CheckListIcon size={24} />}
+          title="No elections found"
+          description={`There are no elections currently matching the ${filter.toLowerCase()} status and ${roleFilter.toLowerCase()} role filter.`}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {filteredElections.map((election) => (
