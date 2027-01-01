@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight01Icon } from "hugeicons-react";
+import { CopyrightYear } from "./copyright-year";
 
 interface FooterLink {
   label: string;
@@ -23,7 +24,7 @@ const LEGAL_LINKS: FooterLink[] = [
 ];
 
 const VERIFICATION_LINKS: FooterLink[] = [
-  { label: "Official Design System", href: "/design.html", external: true },
+  { label: "Official Design System", href: "./design.html", external: true },
   { label: "Verify a Receipt", href: "/verify" },
   { label: "Receipt Verification", href: "/verify" },
 ];
@@ -31,12 +32,10 @@ const VERIFICATION_LINKS: FooterLink[] = [
 export function Footer() {
   return (
     <footer className="w-full border-t-2 border-border bg-card text-foreground transition-colors">
-      {/* Visually Hidden Semantic Heading Level 2 to prevent skipped heading levels */}
       <h2 className="sr-only">Footer Directory and Institutional Policies</h2>
 
       <div className="max-w-7xl mx-auto px-6 md:px-10 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12 pb-12 border-b-2 border-border">
-          {/* Brand & Mission Column */}
           <div className="lg:col-span-2 flex flex-col items-start text-left">
             <Link
               href="/"
@@ -51,7 +50,6 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Column 1: Platform */}
           <div>
             <h3 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground mb-4">
               Platform
@@ -70,7 +68,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 2: Legal & Privacy */}
           <div>
             <h3 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground mb-4">
               Legal & Privacy
@@ -89,7 +86,6 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Verification */}
           <div>
             <h3 className="font-heading text-xs font-bold uppercase tracking-widest text-foreground mb-4">
               Verification
@@ -124,9 +120,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright & Institutional Status */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-muted-foreground">
-          <p>© 2026 Ballot Platform. All rights reserved.</p>
+          <p>
+            © <CopyrightYear /> Ballot Platform. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
