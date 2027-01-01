@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
 import {
   CheckmarkCircle02Icon,
@@ -23,7 +23,7 @@ const inputClass =
   "text-input h-11 w-full text-xs font-sans disabled:opacity-70";
 
 export default function SettingsPage() {
-  const { update } = useSession();
+  const router = useRouter();
   const [account, setAccount] = useState<AccountData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [fullname, setFullname] = useState("");
@@ -63,7 +63,9 @@ export default function SettingsPage() {
     };
   }, []);
 
-  const handleProfileSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleProfileSubmit = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
     setError(null);
     setIsSavingProfile(true);
@@ -83,7 +85,21 @@ export default function SettingsPage() {
       setAccount(updated);
       setFullname(updated.fullname);
       setImageUrl(updated.image_url ?? "");
-      await update({ name: updated.fullname, image: updated.image_url ?? "" });
+      const csrfResponse = await fetch("/api/auth/csrf");
+      const { csrfToken } = await csrfResponse.json();
+      const sessionResponse = await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          csrfToken,
+          data: { name: updated.fullname, image: updated.image_url ?? "" },
+        }),
+      });
+      if (!sessionResponse.ok) {
+        setError("Profile saved, but your session could not be refreshed.");
+        return;
+      }
+      router.refresh();
       gooeyToast.success("Account profile updated.");
     } catch {
       setError("Network error while updating your profile.");
@@ -92,7 +108,9 @@ export default function SettingsPage() {
     }
   };
 
-  const handlePasswordSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handlePasswordSubmit = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
     setError(null);
     setIsSavingPassword(true);
@@ -234,8 +252,8 @@ export default function SettingsPage() {
                 type="submit"
                 disabled={
                   isSavingProfile ||
-                  fullname.trim() === account.fullname &&
-                    imageUrl.trim() === (account.image_url ?? "")
+                  (fullname.trim() === account.fullname &&
+                    imageUrl.trim() === (account.image_url ?? ""))
                 }
                 className="btn btn-primary h-10 px-5 text-xs font-bold disabled:opacity-50"
               >
@@ -298,11 +316,17 @@ export default function SettingsPage() {
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  disabled={isSavingPassword || !currentPassword || newPassword.length < 8}
+                  disabled={
+                    isSavingPassword ||
+                    !currentPassword ||
+                    newPassword.length < 8
+                  }
                   className="btn btn-secondary h-10 px-5 text-xs font-bold flex items-center gap-2 disabled:opacity-50"
                 >
                   <LockKeyIcon size={14} />
-                  <span>{isSavingPassword ? "Updating..." : "Update password"}</span>
+                  <span>
+                    {isSavingPassword ? "Updating..." : "Update password"}
+                  </span>
                 </button>
               </div>
             </form>
