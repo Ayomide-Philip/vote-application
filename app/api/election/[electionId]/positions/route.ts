@@ -207,12 +207,14 @@ export const POST = auth(async (req, { params }) => {
       applicationStartTime &&
       applicationEndTime &&
       (applicationStartTime >= applicationEndTime ||
-        applicationEndTime >= startTime)
+        applicationEndTime >= startTime ||
+        applicationStartTime.getTime() < now.getTime() - 60_000 ||
+        applicationEndTime.getTime() < now.getTime() - 60_000)
     ) {
       return NextResponse.json(
         {
           error:
-            "The application end time must be after its start time and before the election starts",
+            "Application times cannot be in the past, must end after they start, and must close before the election starts",
         },
         { status: 400 },
       );

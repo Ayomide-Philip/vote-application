@@ -30,6 +30,7 @@ export function CreatePositionForm({
   const [applicationEndTime, setApplicationEndTime] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const electionStartLocal = toLocalDateTimeValue(electionStartTime);
+  const nowLocal = toLocalDateTimeValue(new Date().toISOString());
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -69,6 +70,7 @@ export function CreatePositionForm({
       const applicationStart = new Date(applicationStartTime);
       const applicationEnd = new Date(applicationEndTime);
       const electionStart = new Date(electionStartTime);
+      const now = new Date();
 
       if (
         Number.isNaN(applicationStart.getTime()) ||
@@ -76,6 +78,16 @@ export function CreatePositionForm({
         applicationStart >= applicationEnd
       ) {
         gooeyToast.error("Application end time must be after its start time.");
+        return;
+      }
+
+      if (applicationStart.getTime() < now.getTime() - 60_000) {
+        gooeyToast.error("Application start time cannot be in the past.");
+        return;
+      }
+
+      if (applicationEnd.getTime() < now.getTime() - 60_000) {
+        gooeyToast.error("Application end time cannot be in the past.");
         return;
       }
 
@@ -274,6 +286,7 @@ export function CreatePositionForm({
                   onChange={(event) =>
                     setApplicationStartTime(event.target.value)
                   }
+                  min={nowLocal}
                   max={electionStartLocal}
                   disabled={isSubmitting}
                   required
@@ -294,7 +307,7 @@ export function CreatePositionForm({
                   onChange={(event) =>
                     setApplicationEndTime(event.target.value)
                   }
-                  min={applicationStartTime || undefined}
+                  min={applicationStartTime || nowLocal}
                   max={electionStartLocal}
                   disabled={isSubmitting}
                   required
@@ -302,8 +315,8 @@ export function CreatePositionForm({
                 />
               </div>
               <p className="sm:col-span-2 text-[11px] font-sans text-muted-foreground">
-                Applications must close before the election starts (
-                {new Date(electionStartTime).toLocaleString()}).
+                Application times cannot be in the past and must close before
+                the election starts ({new Date(electionStartTime).toLocaleString()}).
               </p>
             </div>
           )}
