@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
+import { SelectDropdown } from "@/components/ui/select-dropdown";
 import type {
   CachedElectionVoter,
   PositionItem,
@@ -35,6 +36,15 @@ export function AddCandidateForm({
     positionId && positions.some((p) => p.id === positionId)
       ? positionId
       : (positions[0]?.id ?? "");
+
+  const voterOptions = eligibleVoters.map((voter) => ({
+    value: voter.user_email,
+    label: `${voter.username} (${voter.user_email})`,
+  }));
+  const positionOptions = positions.map((pos) => ({
+    value: pos.id,
+    label: pos.title,
+  }));
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -106,52 +116,44 @@ export function AddCandidateForm({
         className="space-y-5 border border-border bg-card p-5 sm:p-7"
       >
         <div className="space-y-1.5">
-          <label className="block text-xs font-sans font-medium text-foreground">
+          <span className="block text-xs font-sans font-medium text-foreground">
             Approved voter
-          </label>
+          </span>
           {eligibleVoters.length === 0 ? (
             <p className="text-xs font-sans text-muted-foreground border border-border bg-muted/30 p-3">
               No eligible approved voters available to nominate.
             </p>
           ) : (
-            <select
+            <SelectDropdown
+              options={voterOptions}
               value={selectedEmail}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={setEmail}
+              ariaLabel="Approved voter"
+              fullWidth
+              menuWidth="trigger"
               disabled={isSubmitting}
-              className="text-input h-10 w-full bg-card text-xs font-sans cursor-pointer"
-              required
-            >
-              {eligibleVoters.map((voter) => (
-                <option key={voter.user_id} value={voter.user_email}>
-                  {voter.username} ({voter.user_email})
-                </option>
-              ))}
-            </select>
+            />
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-sans font-medium text-foreground">
+          <span className="block text-xs font-sans font-medium text-foreground">
             Position
-          </label>
+          </span>
           {positions.length === 0 ? (
             <p className="text-xs font-sans text-muted-foreground border border-border bg-muted/30 p-3">
               Create at least one position before adding candidates.
             </p>
           ) : (
-            <select
+            <SelectDropdown
+              options={positionOptions}
               value={selectedPositionId}
-              onChange={(e) => setPositionId(e.target.value)}
+              onChange={setPositionId}
+              ariaLabel="Position"
+              fullWidth
+              menuWidth="trigger"
               disabled={isSubmitting}
-              className="text-input h-10 w-full bg-card text-xs font-sans cursor-pointer"
-              required
-            >
-              {positions.map((pos) => (
-                <option key={pos.id} value={pos.id}>
-                  {pos.title}
-                </option>
-              ))}
-            </select>
+            />
           )}
         </div>
 

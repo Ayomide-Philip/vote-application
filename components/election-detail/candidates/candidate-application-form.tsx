@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
 import { CheckmarkCircle02Icon } from "hugeicons-react";
+import { SelectDropdown } from "@/components/ui/select-dropdown";
 import type {
   CandidateApplicationPosition,
   CachedElectionCandidate,
@@ -108,6 +109,10 @@ export function CandidateApplicationForm({
   };
 
   const backHref = `/dashboard/elections/${encodeURIComponent(electionId)}/candidates`;
+  const positionOptions = openPositions.map((position) => ({
+    value: position.id,
+    label: position.title,
+  }));
 
   if (application?.status === "pending" || application?.status === "approved") {
     const isApproved = application.status === "approved";
@@ -184,26 +189,18 @@ export function CandidateApplicationForm({
           )}
 
           <div className="space-y-1.5">
-            <label
-              htmlFor="candidate-application-position"
-              className="block text-xs font-sans font-medium text-foreground"
-            >
+            <span className="block text-xs font-sans font-medium text-foreground">
               Position
-            </label>
-            <select
-              id="candidate-application-position"
+            </span>
+            <SelectDropdown
+              options={positionOptions}
               value={positionId}
-              onChange={(event) => setPositionId(event.target.value)}
-              className="text-input h-10 w-full bg-card text-xs font-sans"
+              onChange={setPositionId}
+              ariaLabel="Position"
+              fullWidth
+              menuWidth="trigger"
               disabled={isSubmitting}
-              required
-            >
-              {openPositions.map((position) => (
-                <option key={position.id} value={position.id}>
-                  {position.title}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="space-y-1.5">
