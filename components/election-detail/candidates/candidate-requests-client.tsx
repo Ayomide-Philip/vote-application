@@ -90,19 +90,35 @@ export function CandidateRequestsClient({
 
   return (
     <div className="space-y-6 text-left">
-      <header className="border-b-2 border-border pb-4">
-        <Link
-          href={candidatesHref}
-          className="text-xs font-sans text-muted-foreground hover:text-foreground"
-        >
-          Back to candidates
-        </Link>
-        <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
-          Candidate Requests
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm font-sans text-muted-foreground">
-          Review voter applications for candidate positions.
-        </p>
+      <header className="flex flex-col gap-4 border-b-2 border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <Link
+            href={candidatesHref}
+            className="text-xs font-sans text-muted-foreground hover:text-foreground"
+          >
+            Back to candidates
+          </Link>
+          <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
+            Candidate Requests
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm font-sans text-muted-foreground">
+            Review voter applications for candidate positions.
+          </p>
+        </div>
+        <div className="text-input h-10 px-3 w-full sm:max-w-xs flex items-center gap-2.5 focus-within:border-brand">
+          <Search01Icon
+            size={15}
+            className="text-muted-foreground shrink-0 pointer-events-none"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search requests..."
+            aria-label="Search candidate requests"
+            className="bg-transparent border-0 outline-none text-xs font-sans text-foreground placeholder:text-muted-foreground flex-1 min-w-0"
+          />
+        </div>
       </header>
 
       {!canReview && (
@@ -122,20 +138,6 @@ export function CandidateRequestsClient({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="text-input h-10 px-3 w-full sm:max-w-sm flex items-center gap-2.5 focus-within:border-brand">
-            <Search01Icon
-              size={15}
-              className="text-muted-foreground shrink-0 pointer-events-none"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name, email, position..."
-              aria-label="Search candidate requests"
-              className="bg-transparent border-0 outline-none text-xs font-sans text-foreground placeholder:text-muted-foreground flex-1 min-w-0"
-            />
-          </div>
           {filtered.length === 0 ? (
             <div className="border border-border bg-card px-6 py-12 text-center">
               <p className="font-heading text-sm font-medium text-foreground">
