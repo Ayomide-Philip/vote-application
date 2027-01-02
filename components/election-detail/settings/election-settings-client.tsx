@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
+import { SelectDropdown } from "@/components/ui/select-dropdown";
 import type {
   CachedElectionDetails,
   ElectionRole,
@@ -21,6 +22,16 @@ const ROLE_LABELS: Record<ElectionRole, string> = {
   voter: "Voter",
   candidate: "Candidate",
 };
+
+const VISIBILITY_OPTIONS = [
+  { value: "public", label: "Public" },
+  { value: "private", label: "Private" },
+];
+
+const RESULTS_VISIBILITY_OPTIONS = [
+  { value: "POST_ELECTION", label: "Reveal after voting ends" },
+  { value: "REAL_TIME", label: "Live tallies during voting" },
+];
 
 function toLocalDateTimeInput(value: string) {
   const date = new Date(value);
@@ -291,24 +302,20 @@ export function ElectionSettingsClient({
           </div>
           <div className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
             <div className="space-y-1.5">
-              <label
-                htmlFor="election-settings-visibility"
-                className="block text-xs font-medium text-foreground"
-              >
+              <span className="block text-xs font-medium text-foreground">
                 Visibility
-              </label>
-              <select
-                id="election-settings-visibility"
+              </span>
+              <SelectDropdown
+                options={VISIBILITY_OPTIONS}
                 value={visibility}
-                onChange={(event) =>
-                  setVisibility(event.target.value as "private" | "public")
+                onChange={(value) =>
+                  setVisibility(value as "private" | "public")
                 }
+                ariaLabel="Visibility"
+                fullWidth
+                menuWidth="trigger"
                 disabled={!canEdit}
-                className={`${textInputClass} h-10 bg-card`}
-              >
-                <option value="public">Public</option>
-                <option value="private">Private</option>
-              </select>
+              />
             </div>
             <div className="space-y-1.5">
               <label
@@ -454,26 +461,22 @@ export function ElectionSettingsClient({
           className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:p-6"
         >
           <div className="space-y-1.5 flex-1">
-            <label
-              htmlFor="election-results-visibility"
-              className="block text-xs font-medium text-foreground"
-            >
+            <span className="block text-xs font-medium text-foreground">
               Tally access
-            </label>
+            </span>
             {role === "admin" ? (
-              <select
-                id="election-results-visibility"
+              <SelectDropdown
+                options={RESULTS_VISIBILITY_OPTIONS}
                 value={resultsVisibility}
-                onChange={(event) =>
+                onChange={(value) =>
                   setResultsVisibility(
-                    event.target.value as "REAL_TIME" | "POST_ELECTION",
+                    value as "REAL_TIME" | "POST_ELECTION",
                   )
                 }
-                className="text-input h-10 w-full bg-card text-sm"
-              >
-                <option value="POST_ELECTION">Reveal after voting ends</option>
-                <option value="REAL_TIME">Live tallies during voting</option>
-              </select>
+                ariaLabel="Tally access"
+                fullWidth
+                menuWidth="trigger"
+              />
             ) : (
               <input
                 id="election-results-visibility"
