@@ -1,11 +1,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowRight01Icon, UserAdd01Icon } from "hugeicons-react";
 import { auth } from "@/auth";
 import { ElectionNotFound } from "@/components/election-detail";
-import { getCachedUserElectionRoleAndStatus } from "@/server/cache/election";
+import {
+  getCachedElection,
+  getCachedUserElectionRoleAndStatus,
+} from "@/server/cache/election";
 import pool from "@/server/config/db";
-import { GET_USER_ELECTION_CANDIDACY_QUERY } from "@/server/query/candidate";
+import {
+  GET_OPEN_CANDIDATE_APPLICATION_POSITIONS_QUERY,
+  GET_USER_ELECTION_CANDIDACY_QUERY,
+} from "@/server/query/candidate";
 import type { CandidateStatus } from "@/server/types/election.types";
 
 interface MyCandidacyPageProps {
@@ -64,39 +71,139 @@ async function MyCandidacyContent({ params }: MyCandidacyPageProps) {
     redirect(`/dashboard/elections/${encodeURIComponent(decodedId)}/candidates`);
   }
 
-  const { rows } = await pool.query<MyCandidacy>(
-    GET_USER_ELECTION_CANDIDACY_QUERY,
-    [decodedId, session.user.id],
-  );
-  const candidacy = rows[0];
+  const [candidacyResult, openPositionsResult, election] = await Promise.all([
+    pool.query<MyCandidacy>(GET_USER_ELECTION_CANDIDACY_QUERY, [
+      decodedId,
+      session.user.id,
+    ]),
+    pool.query<{ id: string; title: string }>(
+      GET_OPEN_CANDIDATE_APPLICATION_POSITIONS_QUERY,
+      [decodedId],
+    ),
+    getCachedElection(decodedId, session.user.id),
+  ]);
+  const candidacy = candidacyResult.rows[0];
+  const openPositions = openPositionsResult.rows;
   const candidatesHref = `/dashboard/elections/${encodeURIComponent(decodedId)}/candidates`;
+  const applyHref = `/dashboard/elections/${encodeURIComponent(decodedId)}/candidates/apply`;
+  const isApprovedVoter = roleAndStatus.status === "approved";
+  const canApply = isApprovedVoter && openPositions.length > 0;
+
+  const membershipLabel =
+    roleAndStatus.status === "approved"
+      ? "Approved voter"
+      : roleAndStatus.status === "pending"
+        ? "Pending approval"
+        : roleAndStatus.status === "rejected"
+          ? "Rejected"
+          : "Not a member";
 
   return (
     <div className="space-y-8 text-left">
-      <header className="border-b-2 border-border pb-5">
-        <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
-          Candidate Profile
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm font-sans text-muted-foreground">
-          Your application status and election details.
-        </p>
-      </header>
+      {candidacy && (
+        <header className="border-b-2 border-border pb-5">
+          <h1 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-foreground">
+            Candidate Profile
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm font-sans text-muted-foreground">
+            Your application status and election details.
+          </p>
+        </header>
+      )}
 
       {!candidacy ? (
-        <div className="border border-border bg-card p-6 sm:p-8">
-          <h2 className="font-heading text-lg font-medium text-foreground">
-            No application for this election
-          </h2>
-          <p className="mt-2 max-w-xl text-sm font-sans text-muted-foreground">
-            Check the Candidates page for positions currently accepting
-            applications.
-          </p>
-          <Link
-            href={candidatesHref}
-            className="btn btn-primary mt-5 inline-flex h-10 items-center justify-center px-4 text-xs font-bold tracking-wider"
-          >
-            View candidates
-          </Link>
+        <div className="w-full max-w-xl mx-auto min-h-[calc(100dvh-6rem)] lg:min-h-[calc(100dvh-8rem)] flex items-center justify-center py-4">
+          <div className="w-full bg-card border-2 border-border p-6 sm:p-8">
+            <div className="mb-6 pb-5 border-b-2 border-dashed border-border text-center">
+              <div className="mx-auto w-11 h-11 flex items-center justify-center border border-brand/30 bg-brand/10 text-brand">
+                <UserAdd01Icon size={20} />
+              </div>
+              <h2 className="mt-4 text-xl sm:text-2xl font-heading font-medium tracking-tight text-foreground">
+                No candidate application yet
+              </h2>
+              <p className="mt-1.5 text-xs sm:text-sm font-sans text-muted-foreground leading-relaxed max-w-sm mx-auto">
+                You haven&apos;t applied for a position in{" "}
+                <span className="font-medium text-foreground">
+                  {election?.election_title ?? "this election"}
+                </span>
+                .
+              </p>
+            </div>
+
+            <dl className="divide-y divide-border/60 text-xs font-sans">
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Membership</dt>
+                <dd className="font-medium text-foreground">
+                  {membershipLabel}
+                </dd>
+              </div>
+              <div className="py-2.5 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Open positions</dt>
+                <dd className="font-medium text-foreground tabular-nums">
+                  {openPositions.length}
+                </dd>
+              </div>
+              {election && (
+                <div className="py-2.5 flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground shrink-0">
+                    Voting starts
+                  </dt>
+                  <dd className="text-right text-foreground tabular-nums">
+                    {formatDate(election.start_time)}
+                  </dd>
+                </div>
+              )}
+            </dl>
+
+            <ol className="mt-5 border border-border bg-muted/30 divide-y divide-border/60 text-xs font-sans text-left">
+              <li className="flex items-start gap-3 px-3.5 py-3">
+                <span className="font-mono font-semibold text-brand">01</span>
+                <span className="text-muted-foreground">
+                  Have an approved voter membership for this election.
+                </span>
+              </li>
+              <li className="flex items-start gap-3 px-3.5 py-3">
+                <span className="font-mono font-semibold text-brand">02</span>
+                <span className="text-muted-foreground">
+                  Choose a position currently accepting applications.
+                </span>
+              </li>
+              <li className="flex items-start gap-3 px-3.5 py-3">
+                <span className="font-mono font-semibold text-brand">03</span>
+                <span className="text-muted-foreground">
+                  Submit your department and manifesto for admin review.
+                </span>
+              </li>
+            </ol>
+
+            <div className="pt-5">
+              {canApply ? (
+                <Link
+                  href={applyHref}
+                  className="btn btn-primary group w-full h-12 text-xs font-bold tracking-wider flex items-center justify-center gap-2"
+                >
+                  <span>Apply for a position</span>
+                  <ArrowRight01Icon size={16} className="btn-arrow-icon" />
+                </Link>
+              ) : (
+                <p className="border border-border bg-muted/30 px-3.5 py-3 text-xs font-sans text-muted-foreground text-left">
+                  {!isApprovedVoter
+                    ? "Only approved voters can apply to be a candidate."
+                    : "Candidate applications are currently closed for this election."}
+                </p>
+              )}
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-border/60 text-center text-xs font-sans text-muted-foreground">
+              <span>Want to see who&apos;s running? </span>
+              <Link
+                href={candidatesHref}
+                className="text-brand font-medium hover:underline"
+              >
+                View candidates
+              </Link>
+            </div>
+          </div>
         </div>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(17rem,0.65fr)]">
