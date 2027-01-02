@@ -13,17 +13,14 @@ import {
 import type {
   CandidateApplicationPosition,
   CachedElectionCandidate,
-  CachedElectionVoter,
   PositionItem,
 } from "@/server/types/election.types";
 import { useElectionRole } from "../election-context";
-import { AddElectionCandidateModal } from "./add-election-candidate-modal";
 
 interface CandidatesClientProps {
   electionId: string;
   initialCandidates: CachedElectionCandidate[];
   positions: PositionItem[];
-  voters: CachedElectionVoter[];
   startTime: string;
   endTime: string;
 }
@@ -52,7 +49,6 @@ export function CandidatesClient({
   electionId,
   initialCandidates,
   positions,
-  voters,
   startTime,
   endTime,
 }: CandidatesClientProps) {
@@ -73,7 +69,6 @@ export function CandidatesClient({
   const [applicationDataLoaded, setApplicationDataLoaded] = useState(false);
   const [isApprovedVoter, setIsApprovedVoter] = useState(false);
   const [selectedPosition, setSelectedPosition] = useState("All");
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
@@ -139,15 +134,6 @@ export function CandidatesClient({
   const hasEnded = now !== null && now > new Date(endTime).getTime();
   const canEdit = isAdmin && !hasStarted;
 
-  const candidateUserIds = new Set(
-    [...candidates, ...pendingApplications].map(
-      (candidate) => candidate.user_id,
-    ),
-  );
-  const eligibleVoters = voters.filter(
-    (v) => v.status === "approved" && !candidateUserIds.has(v.user_id),
-  );
-
   const orderedPositions = Array.from(
     new Set(positions.map((p) => p.title)),
   ).sort((a, b) => Number(isPresident(b)) - Number(isPresident(a)));
@@ -169,47 +155,6 @@ export function CandidatesClient({
       Number(isPresident(b.position_title)) -
       Number(isPresident(a.position_title)),
   );
-
-  const handleAddCandidate = async (payload: {
-    email: string;
-    position_id: string;
-    department: string;
-    manifesto: string;
-  }): Promise<boolean> => {
-    try {
-      const res = await fetch(
-        `/api/election/${encodeURIComponent(electionId)}/candidates`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        gooeyToast.error(json.error || "Unable to add candidate.");
-        return false;
-      }
-
-      const listRes = await fetch(
-        `/api/election/${encodeURIComponent(electionId)}/candidates`,
-      );
-      if (listRes.ok) {
-        const listJson = await listRes.json().catch(() => ({}));
-        if (Array.isArray(listJson.candidates)) {
-          setCandidates(listJson.candidates as CachedElectionCandidate[]);
-        }
-      }
-
-      gooeyToast.success(json.message || "Candidate added successfully.");
-      router.refresh();
-      return true;
-    } catch {
-      gooeyToast.error("Network error while adding candidate.");
-      return false;
-    }
-  };
 
   const handleRemoveCandidate = async (candidateId: string) => {
     if (deletingId) return;
@@ -271,14 +216,13 @@ export function CandidatesClient({
             </Link>
           )}
           {canEdit && (
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(true)}
+            <Link
+              href={`/dashboard/elections/${encodeURIComponent(electionId)}/candidates/add`}
               className="btn btn-primary h-10 px-4 w-full sm:w-auto text-xs font-bold tracking-wider flex items-center justify-center gap-2 cursor-pointer"
             >
               <UserAdd01Icon size={16} />
               <span>Add Candidate</span>
-            </button>
+            </Link>
           )}
           {canApply && (
             <Link
@@ -401,16 +345,6 @@ export function CandidatesClient({
             </article>
           ))}
         </div>
-      )}
-
-      {canEdit && (
-        <AddElectionCandidateModal
-          isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
-          positions={positions}
-          eligibleVoters={eligibleVoters}
-          onAdd={handleAddCandidate}
-        />
       )}
     </div>
   );

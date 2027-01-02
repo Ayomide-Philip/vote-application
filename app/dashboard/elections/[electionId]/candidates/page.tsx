@@ -5,7 +5,6 @@ import { CandidatesClient } from "@/components/election-detail";
 import { getCachedElectionCandidates } from "@/server/cache/candidates";
 import { getCachedElection } from "@/server/cache/election";
 import { getCachedPositions } from "@/server/cache/position";
-import { getCachedVoters } from "@/server/cache/voters";
 import type { PositionItem } from "@/server/types/election.types";
 
 export const instant = false;
@@ -21,10 +20,9 @@ async function CandidatesContent({ params }: CandidatesPageProps) {
   if (!session?.user?.id) redirect("/login");
 
   const decodedId = decodeURIComponent(electionId).trim();
-  const [candidates, positions, voters, election] = await Promise.all([
+  const [candidates, positions, election] = await Promise.all([
     getCachedElectionCandidates(decodedId, session.user.id),
     getCachedPositions(decodedId, session.user.id),
-    getCachedVoters(decodedId, session.user.id),
     getCachedElection(decodedId, session.user.id),
   ]);
 
@@ -41,7 +39,6 @@ async function CandidatesContent({ params }: CandidatesPageProps) {
       electionId={decodedId}
       initialCandidates={candidates ?? []}
       positions={(positions ?? []) as PositionItem[]}
-      voters={voters ?? []}
       startTime={election.start_time}
       endTime={election.end_time}
     />
