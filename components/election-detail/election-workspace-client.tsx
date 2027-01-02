@@ -14,6 +14,7 @@ import {
   UserGroupIcon,
   UserIcon,
 } from "hugeicons-react";
+import { SelectDropdown } from "@/components/ui/select-dropdown";
 import { AddCandidateModal } from "./candidates/add-candidate-modal";
 import {
   ElectionSectionKey,
@@ -192,9 +193,13 @@ export function ElectionWorkspaceClient({
       ? candidates
       : candidates.filter((c) => c.position === selectedPosition);
 
-  const positionTabs = [
-    "All",
-    ...Array.from(new Set(candidates.map((c) => c.position))),
+  const positionOptions = [
+    { value: "All", label: "All", count: candidates.length },
+    ...Array.from(new Set(candidates.map((c) => c.position))).map((pos) => ({
+      value: pos,
+      label: pos,
+      count: candidateCountsByPos[pos] ?? 0,
+    })),
   ];
 
   const headerAction = isAdmin ? (
@@ -523,22 +528,13 @@ export function ElectionWorkspaceClient({
           )}
 
           <div className="flex justify-end">
-            <div className="flex flex-wrap items-center gap-1 border border-border bg-muted/40 p-1 w-fit text-xs font-sans">
-              {positionTabs.map((pos) => (
-                <button
-                  key={pos}
-                  type="button"
-                  onClick={() => setSelectedPosition(pos)}
-                  className={`px-3 py-1.5 transition-colors cursor-pointer ${
-                    selectedPosition === pos
-                      ? "bg-card text-foreground font-semibold shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {pos}
-                </button>
-              ))}
-            </div>
+            <SelectDropdown
+              label="Position"
+              options={positionOptions}
+              value={selectedPosition}
+              onChange={setSelectedPosition}
+              align="right"
+            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

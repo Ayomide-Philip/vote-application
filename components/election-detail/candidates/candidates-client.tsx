@@ -15,6 +15,7 @@ import type {
   CachedElectionCandidate,
   PositionItem,
 } from "@/server/types/election.types";
+import { SelectDropdown } from "@/components/ui/select-dropdown";
 import { useElectionRole } from "../election-context";
 
 interface CandidatesClientProps {
@@ -137,7 +138,14 @@ export function CandidatesClient({
   const orderedPositions = Array.from(
     new Set(positions.map((p) => p.title)),
   ).sort((a, b) => Number(isPresident(b)) - Number(isPresident(a)));
-  const positionTabs = ["All", ...orderedPositions];
+  const positionOptions = [
+    { value: "All", label: "All", count: candidates.length },
+    ...orderedPositions.map((pos) => ({
+      value: pos,
+      label: pos,
+      count: candidates.filter((c) => c.position_title === pos).length,
+    })),
+  ];
   const canApply =
     applicationDataLoaded &&
     !isAdmin &&
@@ -248,22 +256,14 @@ export function CandidatesClient({
 
       {positions.length > 0 && (
         <div className="flex justify-end">
-          <div className="flex flex-wrap items-center gap-1 border border-border bg-muted/40 p-1 w-full sm:w-fit text-xs font-sans">
-            {positionTabs.map((pos) => (
-              <button
-                key={pos}
-                type="button"
-                onClick={() => setSelectedPosition(pos)}
-                className={`px-3 py-1.5 transition-colors cursor-pointer ${
-                  selectedPosition === pos
-                    ? "bg-card text-foreground font-semibold shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {pos}
-              </button>
-            ))}
-          </div>
+          <SelectDropdown
+            label="Position"
+            options={positionOptions}
+            value={selectedPosition}
+            onChange={setSelectedPosition}
+            align="right"
+            className="w-full sm:w-auto"
+          />
         </div>
       )}
 
