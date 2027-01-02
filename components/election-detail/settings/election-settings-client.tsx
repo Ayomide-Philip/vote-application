@@ -95,7 +95,7 @@ export function ElectionSettingsClient({
 
     const cleanTitle = title.trim();
     const cleanDescription = description.trim();
-    const startDate = new Date(startTime);
+    const startDate = new Date(election.start_time);
     const endDate = new Date(endTime);
 
     if (cleanTitle.length < 5 || cleanTitle.length > 255) {
@@ -116,10 +116,6 @@ export function ElectionSettingsClient({
       );
       return;
     }
-    if (startDate.getTime() <= Date.now()) {
-      setErrorMessage("The election start time must be in the future.");
-      return;
-    }
 
     setIsSaving(true);
     setErrorMessage(null);
@@ -134,7 +130,7 @@ export function ElectionSettingsClient({
             title: cleanTitle,
             description: cleanDescription,
             election_type: visibility,
-            start_time: startDate.toISOString(),
+            start_time: election.start_time,
             end_time: endDate.toISOString(),
           }),
         },
@@ -159,7 +155,9 @@ export function ElectionSettingsClient({
     }
   };
 
-  const handleVisibilitySubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleVisibilitySubmit = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
     if (role !== "admin" || isSavingVisibility) return;
     setIsSavingVisibility(true);
@@ -175,7 +173,9 @@ export function ElectionSettingsClient({
       );
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        gooeyToast.error(result.error || "Unable to update results visibility.");
+        gooeyToast.error(
+          result.error || "Unable to update results visibility.",
+        );
         return;
       }
       gooeyToast.success(result.message || "Results visibility updated.");
@@ -374,10 +374,13 @@ export function ElectionSettingsClient({
                 id="election-settings-start"
                 type="datetime-local"
                 value={startTime}
-                onChange={(event) => setStartTime(event.target.value)}
-                disabled={!canEdit}
-                className={`${textInputClass} h-10`}
+                readOnly
+                disabled
+                className="text-input w-full text-sm h-10 bg-muted/40 cursor-not-allowed opacity-80"
               />
+              <p className="text-[11px] text-muted-foreground">
+                The start time cannot be changed after the election is created.
+              </p>
             </div>
             <div className="space-y-1.5">
               <label
@@ -475,7 +478,8 @@ export function ElectionSettingsClient({
               <input
                 id="election-results-visibility"
                 value={
-                  (election.results_visibility ?? "POST_ELECTION") === "REAL_TIME"
+                  (election.results_visibility ?? "POST_ELECTION") ===
+                  "REAL_TIME"
                     ? "Live tallies during voting"
                     : "Reveal after voting ends"
                 }
@@ -489,7 +493,8 @@ export function ElectionSettingsClient({
               type="submit"
               disabled={
                 isSavingVisibility ||
-                resultsVisibility === (election.results_visibility ?? "POST_ELECTION")
+                resultsVisibility ===
+                  (election.results_visibility ?? "POST_ELECTION")
               }
               className="btn btn-secondary h-10 px-4 text-xs font-medium disabled:opacity-50"
             >

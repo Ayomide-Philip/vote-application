@@ -106,10 +106,7 @@ export const PATCH = auth(async (req, { params }) => {
   const userId = req.auth.user.id;
 
   if (!electionId?.trim() || !UUID_REGEX.test(electionId.trim())) {
-    return NextResponse.json(
-      { error: "Invalid Parameters" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Invalid Parameters" }, { status: 400 });
   }
 
   const body = await req.json().catch(() => null);
@@ -169,7 +166,10 @@ export const PATCH = auth(async (req, { params }) => {
     endDate.getTime() <= startDate.getTime()
   ) {
     return NextResponse.json(
-      { error: "Enter valid election dates and ensure the end is after the start" },
+      {
+        error:
+          "Enter valid election dates and ensure the end is after the start",
+      },
       { status: 400 },
     );
   }
@@ -183,14 +183,17 @@ export const PATCH = auth(async (req, { params }) => {
 
   try {
     const electionResult = await pool.query(
-      `SELECT creator_id, clock_timestamp() >= start_time AS has_started
+      `SELECT creator_id, start_time, clock_timestamp() >= start_time AS has_started
        FROM elections
        WHERE id = $1`,
       [electionId.trim()],
     );
 
     if (electionResult.rowCount === 0) {
-      return NextResponse.json({ error: "Election not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Election not found" },
+        { status: 404 },
+      );
     }
 
     if (electionResult.rows[0].creator_id !== userId) {
@@ -204,6 +207,14 @@ export const PATCH = auth(async (req, { params }) => {
       return NextResponse.json(
         { error: "Election settings are locked after voting starts" },
         { status: 409 },
+      );
+    }
+
+    const existingStart = new Date(electionResult.rows[0].start_time);
+    if (existingStart.getTime() !== startDate.getTime()) {
+      return NextResponse.json(
+        { error: "The election start time cannot be changed after creation" },
+        { status: 400 },
       );
     }
 
@@ -257,7 +268,14 @@ export const PATCH = auth(async (req, { params }) => {
       );
 
       if (currentState.rowCount === 0) {
-        return NextResponse.json({ error: "Election not found" }, { status: 404 });
+        return NextResponse.json(
+          {
+            error: "Election not found",
+          },
+          {
+            status: 404,
+          },
+        );
       }
 
       if (currentState.rows[0].has_started) {
