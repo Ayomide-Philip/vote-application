@@ -4,12 +4,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { gooeyToast } from "goey-toast";
+import { Cancel01Icon, CheckmarkCircle02Icon } from "hugeicons-react";
 import type { CachedElectionCandidate } from "@/server/types/election.types";
 
 interface CandidateRequestsClientProps {
   electionId: string;
   initialApplications: CachedElectionCandidate[];
   canReview: boolean;
+}
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 export function CandidateRequestsClient({
@@ -19,14 +29,17 @@ export function CandidateRequestsClient({
 }: CandidateRequestsClientProps) {
   const router = useRouter();
   const [applications, setApplications] = useState(initialApplications);
-  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<{
+    id: string;
+    status: "approved" | "rejected";
+  } | null>(null);
 
   const handleReview = async (
     candidateId: string,
     status: "approved" | "rejected",
   ) => {
-    if (reviewingId) return;
-    setReviewingId(candidateId);
+    if (reviewing) return;
+    setReviewing({ id: candidateId, status });
 
     try {
       const response = await fetch(
@@ -51,7 +64,7 @@ export function CandidateRequestsClient({
     } catch {
       gooeyToast.error("Network error while reviewing application.");
     } finally {
-      setReviewingId(null);
+      setReviewing(null);
     }
   };
 
@@ -92,54 +105,122 @@ export function CandidateRequestsClient({
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-border border border-border bg-card">
-          {applications.map((application) => (
-            <article
-              key={application.id}
-              className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6"
-            >
-              <div className="min-w-0 space-y-2">
-                <div>
-                  <h2 className="text-sm font-heading font-semibold text-foreground">
-                    {application.name}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {application.email
-                      ? `${application.email} · ${application.department}`
-                      : application.department}
-                  </p>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Applying for{" "}
-                  <span className="font-medium text-foreground">
-                    {application.position_title}
-                  </span>
-                </p>
-                <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground">
-                  {application.manifesto}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleReview(application.id, "rejected")}
-                  disabled={!canReview || reviewingId !== null}
-                  className="btn btn-secondary h-9 px-3 text-xs text-status-rejected disabled:opacity-50"
-                >
-                  {reviewingId === application.id ? "Saving..." : "Reject"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleReview(application.id, "approved")}
-                  disabled={!canReview || reviewingId !== null}
-                  className="btn btn-primary h-9 px-3 text-xs disabled:opacity-50"
-                >
-                  {reviewingId === application.id ? "Saving..." : "Approve"}
-                </button>
-              </div>
-            </article>
-          ))}
+        <div className="space-y-2">
+          <p className="text-[11px] font-sans text-muted-foreground sm:hidden">
+            Swipe horizontally to see all columns.
+          </p>
+          <div className="overflow-x-auto border border-border bg-card">
+            <table className="w-full min-w-160 text-left text-xs font-sans">
+              <thead>
+                <tr className="border-b-2 border-border bg-muted/40 font-heading text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <th className="px-4 py-3">Candidate</th>
+                  <th className="px-4 py-3">Position</th>
+                  <th className="px-4 py-3">Department</th>
+                  <th className="px-4 py-3">Manifesto</th>
+                  <th className="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {applications.map((application) => {
+                  const isSaving = reviewing?.id === application.id;
+                  const isDisabled = !canReview || reviewing !== null;
+                  return (
+                    <tr
+                      key={application.id}
+                      className="hover:bg-muted/20 align-top"
+                    >
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 shrink-0 border border-border bg-muted/40 text-foreground font-heading font-bold text-xs flex items-center justify-center overflow-hidden">
+                            {application.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={application.image_url}
+                                alt={application.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              getInitials(application.name)
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-heading font-semibold text-sm text-foreground wrap-break-word">
+                              {application.name}
+                            </p>
+                            {application.email && (
+                              <p className="mt-0.5 text-[11px] text-muted-foreground wrap-break-word">
+                                {application.email}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="inline-flex border border-border bg-muted/40 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground">
+                          {application.position_title}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-muted-foreground wrap-break-word">
+                        {application.department}
+                      </td>
+                      <td
+                        className="px-4 py-3.5 max-w-65"
+                        title={application.manifesto}
+                      >
+                        <p className="line-clamp-2 whitespace-pre-wrap text-foreground">
+                          {application.manifesto}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleReview(application.id, "rejected")
+                            }
+                            disabled={isDisabled || isSaving}
+                            title={
+                              isSaving && reviewing?.status === "rejected"
+                                ? "Rejecting..."
+                                : `Reject ${application.name}`
+                            }
+                            aria-label={`Reject ${application.name}`}
+                            className="flex h-8 w-8 items-center justify-center border border-border bg-card text-status-rejected transition-colors hover:bg-status-rejected/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand cursor-pointer disabled:opacity-50"
+                          >
+                            {isSaving && reviewing?.status === "rejected" ? (
+                              <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <Cancel01Icon size={16} />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleReview(application.id, "approved")
+                            }
+                            disabled={isDisabled || isSaving}
+                            title={
+                              isSaving && reviewing?.status === "approved"
+                                ? "Approving..."
+                                : `Approve ${application.name}`
+                            }
+                            aria-label={`Approve ${application.name}`}
+                            className="flex h-8 w-8 items-center justify-center border border-brand/30 bg-brand/10 text-brand transition-colors hover:bg-brand/20 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand cursor-pointer disabled:opacity-50"
+                          >
+                            {isSaving && reviewing?.status === "approved" ? (
+                              <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              <CheckmarkCircle02Icon size={16} />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

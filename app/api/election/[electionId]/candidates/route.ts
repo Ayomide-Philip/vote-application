@@ -145,26 +145,56 @@ export const POST = auth(async (req, { params }) => {
       );
     }
 
-    const { rowCount: candidateExists } = await pool.query(
-      "SELECT id FROM candidates WHERE user_id = $1 AND election_id = $2",
+    const { rows: existingCandidateRows } = await pool.query<{
+      id: string;
+      status: string;
+    }>(
+      "SELECT id, status FROM candidates WHERE user_id = $1 AND election_id = $2",
       [candidateUserId, electionId],
     );
 
-    if ((candidateExists ?? 0) > 0) {
+    const existingCandidate = existingCandidateRows[0];
+
+    if (existingCandidate?.status === "approved") {
       return NextResponse.json(
-        { error: "User is already a candidate in this election" },
-        { status: 400 },
+        { error: "User is already an approved candidate in this election" },
+        { status: 409 },
       );
     }
 
-    const { rows: insertedRows } = await pool.query(
-      `INSERT INTO candidates (
-         user_id, election_id, department, manifesto, position_id, status
-       )
-       VALUES ($1, $2, $3, $4, $5, 'approved')
-       RETURNING id, user_id, election_id, department, manifesto, position_id, status, created_at`,
-      [candidateUserId, electionId, department, manifesto, positionId],
-    );
+    let resultRows;
+    let message = "Candidate added successfully";
+    let status = 201;
+
+    if (existingCandidate) {
+      const { rows } = await pool.query(
+        `UPDATE candidates
+         SET position_id = $3,
+             department = $4,
+             manifesto = $5,
+             status = 'approved',
+             updated_at = NOW()
+         WHERE id = $1 AND election_id = $2
+         RETURNING id, user_id, election_id, department, manifesto, position_id, status, created_at`,
+        [existingCandidate.id, electionId, positionId, department, manifesto],
+      );
+      resultRows = rows;
+      message =
+        existingCandidate.status === "pending"
+          ? "Pending application approved and candidate added"
+          : "Candidate approved and added";
+      status = 200;
+    } else {
+      const { rows } = await pool.query(
+        `INSERT INTO candidates (
+           user_id, election_id, department, manifesto, position_id, status
+         )
+         VALUES ($1, $2, $3, $4, $5, 'approved')
+         RETURNING id, user_id, election_id, department, manifesto, position_id, status, created_at`,
+        [candidateUserId, electionId, department, manifesto, positionId],
+      );
+      resultRows = rows;
+    }
 
     revalidateTag(`election-candidates-${electionId}`, { expire: 0 });
     revalidateTag(`election-positions-${electionId}`, { expire: 0 });
@@ -175,10 +205,10 @@ export const POST = auth(async (req, { params }) => {
 
     return NextResponse.json(
       {
-        message: "Candidate added successfully",
-        candidate: insertedRows[0],
+        message,
+        candidate: resultRows[0],
       },
-      { status: 201 },
+      { status },
     );
   } catch (err) {
     console.error(err);
